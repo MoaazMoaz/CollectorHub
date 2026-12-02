@@ -1,0 +1,770 @@
+﻿@page
+@model Verzamelaars_App.Pages.Items.IndexModel
+
+<div class="games-page">
+
+    <main class="content">
+
+        @if (TempData["Success"] != null)
+        {
+            <div class="ch-toast success">
+                <div class="ch-toast-icon"><i class="bi bi-check-lg"></i></div>
+                <div>
+                    <div class="ch-toast-title">Gelukt!</div>
+                    <div class="ch-toast-message">@TempData["Success"]</div>
+                </div>
+            </div>
+        }
+
+        <section class="page-head">
+            <div>
+                <div class="title-row">
+                    <svg width="64px" height="64px" viewBox="0 0 1024.00 1024.00" class="icon" version="1.1" xmlns="http://www.w3.org/2000/svg" fill="#000000"><g id="SVGRepo_bgCarrier" stroke-width="0"></g><g id="SVGRepo_tracerCarrier" stroke-linecap="round" stroke-linejoin="round"></g><g id="SVGRepo_iconCarrier"><path d="M512 512m-480 0a480 480 0 1 0 960 0 480 480 0 1 0-960 0Z" fill="#E9E8FF"></path><path d="M723.2 704c-25.6 0-51.2-12.8-70.4-32L582.4 582.4H435.2l-38.4 64c-19.2 32-51.2 57.6-89.6 57.6-57.6 0-102.4-44.8-102.4-102.4v-12.8V576l25.6-166.4c6.4-70.4 57.6-121.6 128-121.6 32 0 70.4 12.8 89.6 38.4 25.6 0 89.6-6.4 128 0 25.6-25.6 57.6-32 89.6-32 51.2 0 96 32 115.2 83.2v12.8l38.4 179.2c0 6.4 6.4 19.2 6.4 32 0 51.2-44.8 102.4-102.4 102.4z" fill="#8880FE"></path><path d="M716.8 460.8c-12.8 0-19.2-12.8-19.2-19.2s6.4-19.2 19.2-19.2c12.8 0 19.2 12.8 19.2 19.2s-6.4 19.2-19.2 19.2z m-108.8 0c-12.8 0-19.2-12.8-19.2-19.2s6.4-19.2 19.2-19.2c12.8 0 19.2 12.8 19.2 19.2s-6.4 19.2-19.2 19.2z m51.2 57.6c-6.4 0-19.2-6.4-19.2-19.2s6.4-19.2 19.2-19.2 19.2 12.8 19.2 19.2-6.4 19.2-19.2 19.2z m0-115.2c-6.4 0-19.2-6.4-19.2-19.2s6.4-19.2 19.2-19.2 19.2 12.8 19.2 19.2-6.4 19.2-19.2 19.2zM345.6 416h-51.2V448h51.2v51.2h32V448h51.2v-32h-51.2v-51.2h-32z" fill="#FFFFFF"></path></g></svg>                    <h1>Games Collectie</h1>
+                </div>
+                <p>Beheer jouw volledige game collectie</p>
+            </div>
+
+            <a href="/Items/Create" class="new-btn">+ Nieuwe game</a>
+        </section>
+
+        <section class="filter-panel">
+            <div class="total-card">
+                <svg width="64px" height="64px" viewBox="-2.88 -2.88 29.76 29.76" fill="none" xmlns="http://www.w3.org/2000/svg" stroke="#000000" transform="matrix(1, 0, 0, 1, 0, 0)"><g id="SVGRepo_bgCarrier" stroke-width="0"></g><g id="SVGRepo_tracerCarrier" stroke-linecap="round" stroke-linejoin="round" stroke="#949494" stroke-width="0.144"></g><g id="SVGRepo_iconCarrier"> <path d="M6.00014 11H10.0001M8.00014 9V13M15.0001 12H15.0101M18.0001 10H18.0101M10.4491 5H13.5512C16.1761 5 17.4885 5 18.5187 5.49743C19.4257 5.9354 20.1793 6.63709 20.6808 7.51059C21.2503 8.5027 21.3438 9.81181 21.5309 12.43L21.7769 15.8745C21.8975 17.5634 20.5599 19 18.8667 19C18.0008 19 17.1796 18.6154 16.6253 17.9502L16.2501 17.5C15.907 17.0882 15.7354 16.8823 15.54 16.7159C15.1305 16.3672 14.6346 16.1349 14.1045 16.0436C13.8516 16 13.5836 16 13.0476 16H10.9527C10.4167 16 10.1487 16 9.89577 16.0436C9.36563 16.1349 8.86981 16.3672 8.46024 16.7159C8.26487 16.8823 8.09329 17.0882 7.75013 17.5L7.37497 17.9502C6.82064 18.6154 5.99949 19 5.13359 19C3.44037 19 2.10275 17.5634 2.22339 15.8745L2.46942 12.43C2.65644 9.81181 2.74994 8.5027 3.31951 7.51059C3.82098 6.63709 4.57458 5.9354 5.48159 5.49743C6.51176 5 7.8242 5 10.4491 5Z" stroke="#4cc4f2" stroke-width="2.016" stroke-linecap="round" stroke-linejoin="round"></path> </g></svg>                <div>
+                    <h2>@Model.TotalItems</h2>
+                    <p>Totaal games gevonden</p>
+                </div>
+            </div>
+            <div class="notes-card">
+                <svg width="64px" height="64px" viewBox="-3.84 -3.84 39.68 39.68" version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" xmlns:sketch="http://www.bohemiancoding.com/sketch/ns" fill="#000000"><g id="SVGRepo_bgCarrier" stroke-width="0"></g><g id="SVGRepo_tracerCarrier" stroke-linecap="round" stroke-linejoin="round"></g><g id="SVGRepo_iconCarrier"> <title>notebook</title> <desc>Created with Sketch Beta.</desc> <defs> </defs> <g id="Page-1" stroke-width="2.6879999999999997" fill="none" fill-rule="evenodd" sketch:type="MSPage"> <g id="Icon-Set" sketch:type="MSLayerGroup" transform="translate(-261.000000, -99.000000)" fill="#4cc4f2"> <path d="M281,127 C281,128.104 280.104,129 279,129 L265,129 C263.896,129 263,128.104 263,127 L263,105 C263,103.896 263.896,103 265,103 L279,103 C280.104,103 281,103.896 281,105 L281,127 L281,127 Z M279,101 L279,99 L277,99 L277,101 L273,101 L273,99 L271,99 L271,101 L267,101 L267,99 L265,99 L265,101 C262.791,101 261,102.791 261,105 L261,127 C261,129.209 262.791,131 265,131 L279,131 C281.209,131 283,129.209 283,127 L283,105 C283,102.791 281.209,101 279,101 L279,101 Z M278,109 L266,109 C265.448,109 265,109.448 265,110 C265,110.553 265.448,111 266,111 L278,111 C278.552,111 279,110.553 279,110 C279,109.448 278.552,109 278,109 L278,109 Z M278,121 L266,121 C265.448,121 265,121.447 265,122 C265,122.553 265.448,123 266,123 L278,123 C278.552,123 279,122.553 279,122 C279,121.447 278.552,121 278,121 L278,121 Z M278,115 L266,115 C265.448,115 265,115.448 265,116 C265,116.553 265.448,117 266,117 L278,117 C278.552,117 279,116.553 279,116 C279,115.448 278.552,115 278,115 L278,115 Z" id="notebook" sketch:type="MSShapeGroup"> </path> </g> </g> </g></svg>                <div>
+                    <h2>@Model.TotalNotes</h2>
+                    <p>Notities bij items</p>
+                </div>
+            </div>
+
+            <form method="get" class="filter-form">
+                <input type="text"
+                       name="search"
+                       value="@Model.Search"
+                       placeholder="Zoek game op naam..."
+                       class="search-input"
+                       list="gameNames" />
+
+                <datalist id="gameNames">
+                    @foreach (var name in Model.GameNames)
+                    {
+                        <option value="@name"></option>
+                    }
+                </datalist>
+
+                <select name="platformFilter" class="filter-select">
+                    <option value="">Alle platformen</option>
+                    <option selected="@(Model.PlatformFilter == "PC")">PC</option>
+                    <option selected="@(Model.PlatformFilter == "PS5")">PS5</option>
+                    <option selected="@(Model.PlatformFilter == "Switch")">Switch</option>
+                    <option selected="@(Model.PlatformFilter == "Xbox")">Xbox</option>
+                </select>
+
+                <select name="genreFilter" class="filter-select">
+                    <option value="">Alle genres</option>
+                    <option selected="@(Model.GenreFilter == "Action")">Action</option>
+                    <option selected="@(Model.GenreFilter == "Adventure")">Adventure</option>
+                    <option selected="@(Model.GenreFilter == "RPG")">RPG</option>
+                    <option selected="@(Model.GenreFilter == "Survival")">Survival</option>
+                    <option selected="@(Model.GenreFilter == "Strategy")">Strategy</option>
+                    <option selected="@(Model.GenreFilter == "Simulation")">Simulation</option>
+                    <option selected="@(Model.GenreFilter == "Puzzle")">Puzzle</option>
+                    <option selected="@(Model.GenreFilter == "Shooter")">Shooter</option>
+                    <option selected="@(Model.GenreFilter == "FPS")">FPS</option>
+                    <option selected="@(Model.GenreFilter == "Racing")">Racing</option>
+                    <option selected="@(Model.GenreFilter == "Platformer")">Platformer</option>
+                </select>
+
+                <select name="conditionFilter" class="filter-select">
+                    <option value="">Alle condities</option>
+                    <option selected="@(Model.ConditionFilter == "Beschadigd")">Beschadigd</option>
+                    <option selected="@(Model.ConditionFilter == "Gebruikt")">Gebruikt</option>
+                    <option selected="@(Model.ConditionFilter == "Goed")">Goed</option>
+                    <option selected="@(Model.ConditionFilter == "Nieuwstaat")">Nieuwstaat</option>
+                    <option selected="@(Model.ConditionFilter == "Zeer goed")">Zeer goed</option>
+                </select>
+
+                <button type="submit" class="filter-btn">Filteren</button>
+                <a href="/Items" class="reset-btn">Reset</a>
+            </form>
+        </section>
+
+        <section class="table-card">
+            <div class="table-head">
+                <div></div>
+                <div>Games</div>
+                <div>Platform</div>
+                <div>Genre</div>
+                <div>Conditie</div>
+                <div></div>
+            </div>
+
+            @foreach (var item in Model.Items)
+            {
+                <div class="game-row">
+                    <div class="thumb">
+                        @if (!string.IsNullOrWhiteSpace(item.PhotoUrl))
+                        {
+                            <img src="@item.PhotoUrl" alt="@item.Name" />
+                        }
+                    </div>
+
+                    <div class="game-name">@item.Name</div>
+
+                    <div>
+                        <span class="platform @item.Platform.ToLower()">
+                            @item.Platform
+                        </span>
+                    </div>
+
+                    <div class="genre">@item.Genre</div>
+
+                    <div>
+                        @{
+                            var badgeClass = (item.ConditionName ?? "").ToLower() switch
+                            {
+                                "nieuwstaat" => "condition-nieuwstaat",
+                                "zeer goed" => "condition-zeergoed",
+                                "goed" => "condition-goed",
+                                "gebruikt" => "condition-gebruikt",
+                                "beschadigd" => "condition-beschadigd",
+                                _ => ""
+                            };
+                        }
+                        <span class="condition @badgeClass">
+                            @(string.IsNullOrWhiteSpace(item.ConditionName) ? "Geen conditie" : item.ConditionName)
+                        </span>
+                    </div>
+
+                    <div class="actions">
+                        <a href="/Items/Edit?id=@item.Id" class="edit"><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABgAAAAYCAYAAADgdz34AAAACXBIWXMAAAsTAAALEwEAmpwYAAAAnElEQVR4nO3SsQnCUBRA0b+AhQSHsVEnUcRBTOkEFuJIuoHiBCKC/REhQohGJL4UQm73m3vf+7yUOlJKWOCICzboRcpzr2zaDpwjxOMPkUPU1HlNZB4hVxPJI+VPVo2lX8ifTFKL8mUn/yP5A2RY18ib33kZDMLlmGFYevdLm/w+Oba4ViJZ5Lfsi2lvGIVIK4ETdsUm0/BAR3rDHUE+7lIQQqREAAAAAElFTkSuQmCC" alt="pencil--v1"></a>
+                        <a href="/Items/Delete?id=@item.Id" class="delete"><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABgAAAAYCAYAAADgdz34AAAACXBIWXMAAAsTAAALEwEAmpwYAAAAo0lEQVR4nGNgGBHg////Df8xQQc5BlEFMAyYBcMD/P//fwYFoTODGAuqKbCgkhgLYnFF2n8cfCQQTYwF9hRYYEOMBYoUWCBHjAWs/////0uGBb/////PQtACqMYnZFjwgCjDoRqPkWHBQVIsWEGGBYtJsaCLDAtaSLEglwwL0kixwJ8MC9xJscDwP+lAkxQLhMmwgJtoC6CWfCHB8NckGT6kAACQz2Lbp/qcHgAAAABJRU5ErkJggg==" alt="waste"></a>
+                    </div>
+                </div>
+            }
+        </section>
+
+        <div class="pagination">
+            @if (Model.CurrentPage > 1)
+            {
+                <a href="/Items?pageNumber=@(Model.CurrentPage - 1)&search=@Model.Search&platformFilter=@Model.PlatformFilter&genreFilter=@Model.GenreFilter&conditionFilter=@Model.ConditionFilter">Vorige</a>
+            }
+
+            @for (int i = 1; i <= Model.TotalPages; i++)
+            {
+                if (i == Model.CurrentPage)
+                {
+                    <a class="active-page" href="/Items?pageNumber=@i&search=@Model.Search&platformFilter=@Model.PlatformFilter&genreFilter=@Model.GenreFilter&conditionFilter=@Model.ConditionFilter">@i</a>
+                }
+                else
+                {
+                    <a href="/Items?pageNumber=@i&search=@Model.Search&platformFilter=@Model.PlatformFilter&genreFilter=@Model.GenreFilter&conditionFilter=@Model.ConditionFilter">@i</a>
+                }
+            }
+
+            @if (Model.CurrentPage < Model.TotalPages)
+            {
+                <a href="/Items?pageNumber=@(Model.CurrentPage + 1)&search=@Model.Search&platformFilter=@Model.PlatformFilter&genreFilter=@Model.GenreFilter&conditionFilter=@Model.ConditionFilter">Volgende</a>
+            }
+        </div>
+
+    </main>
+</div>
+
+<style>
+    body {
+        margin: 0;
+        background: #1d1f2b;
+        color: white;
+        font-family: Arial, sans-serif;
+    }
+
+    .games-page {
+        min-height: 100vh;
+        background: #1d1f2b;
+    }
+
+    .content {
+        padding: 45px 18px 25px;
+    }
+
+    .page-head {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        margin-bottom: 35px;
+    }
+
+    .title-row {
+        display: flex;
+        align-items: center;
+        gap: 18px;
+    }
+
+    .big-icon {
+        font-size: 34px;
+    }
+
+    h1 {
+        margin: 0;
+        font-size: 18px;
+        font-weight: 800;
+    }
+
+    .page-head p {
+        margin-top: 18px;
+        color: #777782;
+        font-size: 14px;
+    }
+
+    .new-btn {
+        margin-right: 18px;
+        border: 1px solid white;
+        border-radius: 7px;
+        padding: 16px 42px;
+        color: white;
+        text-decoration: none;
+        font-weight: 800;
+        font-size: 16px;
+        background: #21191a;
+    }
+
+    .filter-panel {
+        margin-bottom: 35px;
+        background: #151827;
+        border: 1px solid #303241;
+        border-radius: 16px;
+        padding: 22px;
+        display: grid;
+        grid-template-columns: 260px 260px 1fr;
+        gap: 25px;
+        align-items: center;
+    }
+
+    .total-card,
+    .notes-card {
+        background: #171d3d;
+        border: 1px solid #303b78;
+        border-radius: 14px;
+        padding: 18px;
+        display: flex;
+        align-items: center;
+        gap: 18px;
+        min-width: 220px;
+    }
+
+        .total-card span,
+        .notes-card span {
+            font-size: 34px;
+        }
+
+        .total-card h2,
+        .notes-card h2 {
+            margin: 0;
+            font-size: 30px;
+            color: white;
+        }
+
+        .total-card p,
+        .notes-card p {
+            margin: 4px 0 0;
+            color: #9fa5c7;
+            font-size: 13px;
+        }
+
+    .filter-form {
+        display: grid;
+        grid-template-columns: 1.4fr 1fr 1fr 1fr auto auto;
+        gap: 12px;
+    }
+
+    .search-input,
+    .filter-select {
+        height: 48px;
+        background: #171d3d;
+        border: 1px solid #4b4f73;
+        border-radius: 9px;
+        color: white;
+        padding: 0 14px;
+        font-weight: 700;
+    }
+
+    .filter-btn,
+    .reset-btn {
+        height: 48px;
+        padding: 0 22px;
+        border-radius: 9px;
+        font-weight: 900;
+        cursor: pointer;
+        text-decoration: none;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .filter-btn {
+        border: none;
+        background: linear-gradient(90deg, #7c5cff, #9b35ff);
+        color: white;
+    }
+
+    .reset-btn {
+        border: 1px solid #8b35ff;
+        background: #171d3d;
+        color: white;
+    }
+
+    .table-card {
+        border-bottom: 1px solid #303241;
+    }
+
+    .table-head,
+    .game-row {
+        display: grid;
+        grid-template-columns: 80px 1.5fr 1fr 1fr 1fr 110px;
+        align-items: center;
+        padding: 0 35px;
+    }
+
+    .table-head {
+        background: #231b1b;
+        border: 1px solid #8e8e8e;
+        border-radius: 20px;
+        height: 52px;
+        color: #8f8989;
+        font-weight: 800;
+    }
+
+    .game-row {
+        padding-top: 18px;
+        padding-bottom: 18px;
+    }
+
+    .thumb {
+        width: 54px;
+        height: 54px;
+        background: #ddd;
+        border-radius: 7px;
+        overflow: hidden;
+    }
+
+        .thumb img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+
+    .game-name {
+        font-weight: 800;
+        color: #f2f2f2;
+    }
+
+    .platform {
+        display: inline-block;
+        min-width: 78px;
+        text-align: center;
+        padding: 7px 15px;
+        border-radius: 20px;
+        font-weight: 800;
+        color: white;
+    }
+
+        .platform.switch {
+            background: #b83a3a;
+        }
+
+        .platform.ps5 {
+            background: #3ba7ba;
+        }
+
+        .platform.pc {
+            background: #31bf94;
+        }
+
+        .platform.xbox {
+            background: #3bbf74;
+        }
+
+    .genre {
+        color: #777782;
+        font-weight: 800;
+    }
+
+    .condition {
+        display: inline-block;
+        min-width: 70px;
+        text-align: center;
+        padding: 5px 12px;
+        border-radius: 5px;
+        font-weight: 900;
+    }
+
+    .condition-nieuwstaat {
+        background: rgba(62,207,142,.15);
+        color: #3ecf8e;
+    }
+
+    .condition-zeergoed {
+        background: rgba(163,230,53,.15);
+        color: #a3e635;
+    }
+
+    .condition-goed {
+        background: rgba(163,230,53,.1);
+        color: #a3e635;
+    }
+
+    .condition-gebruikt {
+        background: rgba(251,146,60,.15);
+        color: #fb923c;
+    }
+
+    .condition-beschadigd {
+        background: rgba(239,68,68,.15);
+        color: #ef4444;
+    }
+
+    .actions {
+        display: flex;
+        gap: 22px;
+        justify-content: flex-end;
+    }
+
+        .actions a {
+            text-decoration: none;
+            font-size: 24px;
+            font-weight: 900;
+        }
+
+    .edit {
+        color: #e7caca;
+    }
+
+    .delete {
+        color: #ff2424;
+    }
+
+    .pagination {
+        margin: 35px 0;
+        display: flex;
+        justify-content: center;
+        gap: 10px;
+        flex-wrap: wrap;
+    }
+
+        .pagination a {
+            padding: 12px 18px;
+            border: 1px solid #007bff;
+            border-radius: 7px;
+            color: #007bff;
+            text-decoration: none;
+            font-weight: bold;
+            background: transparent;
+        }
+
+            .pagination a:hover,
+            .pagination .active-page {
+                background: #007bff;
+                color: white;
+            }
+
+    .ch-toast {
+        position: fixed;
+        top: 90px;
+        right: 35px;
+        width: 330px;
+        background: #1b1d31;
+        border: 1px solid #30334f;
+        border-radius: 14px;
+        padding: 18px 20px;
+        display: flex;
+        gap: 15px;
+        align-items: flex-start;
+        color: white;
+        z-index: 9999;
+        box-shadow: 0 0 25px rgba(0,0,0,.35);
+        animation: slideIn .4s ease, fadeOut .4s ease 3.6s forwards;
+        overflow: hidden;
+    }
+
+        .ch-toast::after {
+            content: "";
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            height: 4px;
+            width: 100%;
+            animation: progress 4s linear forwards;
+        }
+
+        .ch-toast.success::after {
+            background: #6cff4f;
+        }
+
+        .ch-toast.delete::after {
+            background: #ff3045;
+        }
+
+    .ch-toast-icon {
+        width: 42px;
+        height: 42px;
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 20px;
+    }
+
+    .ch-toast.success .ch-toast-icon {
+        background: rgba(108,255,79,.15);
+        color: #6cff4f;
+    }
+
+    .ch-toast.delete .ch-toast-icon {
+        background: rgba(255,48,69,.15);
+        color: #ff3045;
+    }
+
+    .ch-toast-title {
+        font-weight: 900;
+        font-size: 16px;
+        margin-bottom: 6px;
+    }
+
+    .ch-toast-message {
+        color: #aeb3d5;
+        font-size: 14px;
+        font-weight: 700;
+    }
+
+    @@keyframes slideIn {
+        from {
+            opacity: 0;
+            transform: translateX(40px);
+        }
+
+        to {
+            opacity: 1;
+            transform: translateX(0);
+        }
+    }
+
+    @@keyframes fadeOut {
+        to {
+            opacity: 0;
+            transform: translateX(40px);
+        }
+    }
+
+    @@keyframes progress {
+        from {
+            width: 100%;
+        }
+
+        to {
+            width: 0;
+        }
+    }
+
+    @@media (max-width: 768px) {
+        .content {
+            padding: 28px 10px 20px;
+        }
+
+        .page-head {
+            flex-direction: column;
+            gap: 14px;
+            margin-bottom: 22px;
+        }
+
+        .title-row {
+            gap: 10px;
+        }
+
+        .big-icon {
+            font-size: 26px;
+        }
+
+        h1 {
+            font-size: 17px;
+        }
+
+        .page-head p {
+            margin-top: 10px;
+            font-size: 12px;
+        }
+
+        .new-btn {
+            width: 100%;
+            margin: 0;
+            padding: 13px 0;
+            font-size: 13px;
+            text-align: center;
+            border-radius: 7px;
+            box-sizing: border-box;
+        }
+
+        .filter-panel {
+            grid-template-columns: 1fr;
+            gap: 10px;
+            padding: 10px;
+            border-radius: 12px;
+            margin-bottom: 22px;
+        }
+
+        .total-card,
+        .notes-card {
+            width: 100%;
+            min-width: 0;
+            box-sizing: border-box;
+            padding: 16px;
+            border-radius: 10px;
+        }
+
+            .total-card span,
+            .notes-card span {
+                font-size: 28px;
+            }
+
+            .total-card h2,
+            .notes-card h2 {
+                font-size: 24px;
+            }
+
+            .total-card p,
+            .notes-card p {
+                font-size: 11px;
+            }
+
+        .filter-form {
+            grid-template-columns: 1fr;
+            gap: 8px;
+        }
+
+        .search-input,
+        .filter-select {
+            width: 100%;
+            height: 38px;
+            font-size: 12px;
+            border-radius: 7px;
+            box-sizing: border-box;
+        }
+
+        .filter-btn,
+        .reset-btn {
+            width: 100%;
+            height: 38px;
+            font-size: 12px;
+            border-radius: 7px;
+            box-sizing: border-box;
+        }
+
+        .table-head {
+            display: none;
+        }
+
+        .table-card {
+            border-bottom: none;
+        }
+
+        .game-row {
+            display: grid;
+            grid-template-columns: 62px 1fr;
+            gap: 7px 10px;
+            padding: 12px;
+            margin-bottom: 10px;
+            background: #151827;
+            border: 1px solid #303241;
+            border-radius: 10px;
+            position: relative;
+            align-items: start;
+        }
+
+        .thumb {
+            width: 56px;
+            height: 56px;
+            grid-row: span 4;
+        }
+
+        .game-name {
+            font-size: 12px;
+            line-height: 1.3;
+            padding-right: 48px;
+        }
+
+        .platform {
+            min-width: 44px;
+            width: fit-content;
+            padding: 6px 12px;
+            font-size: 11px;
+        }
+
+        .genre {
+            font-size: 12px;
+            line-height: 1.3;
+        }
+
+        .condition {
+            width: fit-content;
+            min-width: 0;
+            padding: 5px 10px;
+            font-size: 11px;
+        }
+
+        .actions {
+            position: absolute;
+            top: 12px;
+            right: 12px;
+            gap: 12px;
+        }
+
+            .actions a {
+                font-size: 16px;
+            }
+
+        .pagination {
+            margin: 24px 0;
+            gap: 7px;
+        }
+
+            .pagination a {
+                padding: 9px 12px;
+                font-size: 12px;
+                border-radius: 6px;
+            }
+
+        .ch-toast {
+            top: 70px;
+            left: 12px;
+            right: 12px;
+            width: auto;
+            padding: 14px;
+        }
+    }
+
+    @@media (max-width: 480px) {
+        .content {
+            padding: 22px 9px 18px;
+        }
+
+        .game-row {
+            grid-template-columns: 58px 1fr;
+            padding: 10px;
+        }
+
+        .thumb {
+            width: 52px;
+            height: 52px;
+        }
+
+        .pagination a {
+            padding: 8px 10px;
+            font-size: 12px;
+        }
+    }
+</style>

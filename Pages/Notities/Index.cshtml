@@ -1,0 +1,276 @@
+﻿@* Notities overzichtspagina — beheer notities per game *@
+@page
+@model IndexModel
+
+@* Inline CSS voor toggle (checkbox-gebaseerd bewerken) en toastmelding *@
+<style>
+    .edit-toggle:not(:checked) ~ .edit-form {
+        display: none;
+    }
+
+    .edit-toggle:checked ~ .view-text {
+        display: none;
+    }
+
+    .edit-toggle:checked ~ .edit-form {
+        display: block;
+    }
+
+    .notitie-toast {
+        position: fixed;
+        top: 90px;
+        right: 35px;
+        z-index: 9999;
+        background: #1b1d31;
+        border: 1px solid #30334f;
+        border-radius: 12px;
+        padding: 14px 20px;
+        color: #6cff4f;
+        font-weight: 700;
+        font-size: 14px;
+        box-shadow: 0 0 25px rgba(0,0,0,.35);
+        overflow: hidden;
+        animation: toast-in .4s ease, toast-out .4s ease 2.6s forwards;
+    }
+
+        .notitie-toast::after {
+            content: "";
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            height: 3px;
+            width: 100%;
+            background: #6cff4f;
+            animation: toast-progress 3s linear forwards;
+        }
+
+    @@keyframes toast-in {
+        from {
+            opacity: 0;
+            transform: translateX(40px);
+        }
+
+        to {
+            opacity: 1;
+            transform: translateX(0);
+        }
+    }
+
+    @@keyframes toast-out {
+        from {
+            opacity: 1;
+            transform: translateX(0);
+        }
+
+        to {
+            opacity: 0;
+            transform: translateX(40px);
+        }
+    }
+
+    @@keyframes toast-progress {
+        from {
+            width: 100%;
+        }
+
+        to {
+            width: 0%;
+        }
+    }
+</style>
+
+@* Favicon voor de browser tab *@
+<link rel="icon" type="image/x-icon" href="/favicon.ico?v=2" />
+
+<div class="container-fluid mt-4 px-3 px-md-4">
+
+    @* Succesmelding bij toevoegen/wijzigen/verwijderen *@
+    @if (TempData["Success"] != null)
+    {
+        <div class="notitie-toast">✅ @TempData["Success"]</div>
+    }
+
+    @* Paginatitel *@
+    <div class="mb-4">
+        <h1 class="text-white mb-1">Notities</h1>
+        <p class="text-white">Notities per game beheren</p>
+    </div>
+
+    @* Filter dropdown — selecteer een game om op te filteren *@
+    <div class="card bg-dark border-secondary mb-4">
+        <div class="card-body">
+            <form method="get">
+                <label class="form-label text-white">Filter op game</label>
+            <select name="FilterItemId" class="form-select bg-dark text-white border-secondary w-100"
+                    onchange="this.form.submit()">
+                    <option value="">-- Alle games --</option>
+                    @foreach (var item in Model.Items)
+                    {
+                        <option value="@item.Id" selected="@(Model.FilterItemId == item.Id)">@item.Name</option>
+                    }
+                </select>
+            </form>
+        </div>
+    </div>
+
+    @* Nieuw notitie formulier *@
+    <div class="card bg-dark border-secondary mb-4">
+        <div class="card-header border-secondary">
+            <h5 class="text-white mb-0">+ Nieuwe notitie</h5>
+        </div>
+        <div class="card-body">
+            <form method="post" asp-page-handler="Add">
+                <div class="row g-3">
+                    <div class="col-12 col-md-4">
+                        <label class="form-label text-white">Game</label>
+                        <select asp-for="NewItemId" class="form-select bg-dark text-white border-secondary" required>
+                            <option value="">-- Kies een game --</option>
+                            @foreach (var item in Model.Items)
+                            {
+                                <option value="@item.Id">@item.Name</option>
+                            }
+                        </select>
+                        <span asp-validation-for="NewItemId" class="text-danger"></span>
+                    </div>
+                    <div class="col-12 col-md-6">
+                        <label class="form-label text-white">Notitie</label>
+                        <input asp-for="NewText" class="form-control bg-dark text-white border-secondary"
+                               placeholder="Schrijf je notitie hier..." required />
+                    </div>
+                    <div class="col-12 col-md-2 d-flex align-items-end">
+                        <button type="submit" class="btn btn-primary w-100">Toevoegen</button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    @* Notities lijst *@
+    <div class="card bg-dark border-secondary">
+        <div class="card-header border-secondary">
+            <h5 class="text-white mb-0">Notities (@Model.Notes.Count)</h5>
+        </div>
+        <div class="card-body p-0">
+            @if (!Model.Notes.Any())
+            {
+                @* Lege staat — geen notities *@
+                <p class="text-white p-4">Geen notities gevonden.</p>
+            }
+            else
+            {
+                @* Desktop tabel — zichtbaar vanaf md (768px) *@
+                <div class="d-none d-md-block">
+                    <table class="table table-dark table-hover mb-0">
+                        <thead>
+                            <tr>
+                                <th>Game</th>
+                                <th>Notitie</th>
+                                <th>Aangemaakt</th>
+                                <th>Gewijzigd</th>
+                                <th>Acties</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var note in Model.Notes)
+                            {
+                                <tr>
+                                    @* Game badge *@
+                                    <td><span class="badge" style="background:#7c3aed">@note.ItemName</span></td>
+                                    @* Notitie tekst met inline bewerkformulier (toggle via checkbox) *@
+                                    <td>
+                                        <input type="checkbox" id="edit-@note.Id" class="edit-toggle d-none" />
+                                        <span class="view-text">@note.Text</span>
+                                        <div class="edit-form">
+                                            <form method="post" asp-page-handler="Edit" asp-route-id="@note.Id">
+                                                <div class="input-group">
+                                                    <input type="text" name="text" value="@note.Text"
+                                                           class="form-control form-control-sm bg-dark text-white border-secondary" />
+                                                    <button type="submit" class="btn btn-sm btn-success">Opslaan</button>
+                                                    <label for="edit-@note.Id" class="btn btn-sm btn-secondary">Annuleer</label>
+                                                </div>
+                                            </form>
+                                        </div>
+                                    </td>
+                                    @* Datums *@
+                                    <td>@note.CreatedAt.ToString("dd-MM-yyyy")</td>
+                                    <td>@note.UpdatedAt.ToString("dd-MM-yyyy")</td>
+                                    @* Bewerk/verwijder knoppen *@
+                                    <td>
+                                        <label for="edit-@note.Id" class="btn btn-sm btn-outline-light me-1">
+                                            <img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABgAAAAYCAYAAADgdz34AAAACXBIWXMAAAsTAAALEwEAmpwYAAAAnElEQVR4nO3SsQnCUBRA0b+AhQSHsVEnUcRBTOkEFuJIuoHiBCKC/REhQohGJL4UQm73m3vf+7yUOlJKWOCICzboRcpzr2zaDpwjxOMPkUPU1HlNZB4hVxPJI+VPVo2lX8ifTFKL8mUn/yP5A2RY18ib33kZDMLlmGFYevdLm/w+Oba4ViJZ5Lfsi2lvGIVIK4ETdsUm0/BAR3rDHUE+7lIQQqREAAAAAElFTkSuQmCC" alt="pencil--v1" />
+                                        </label>
+                                        <form method="post" asp-page-handler="Delete" asp-route-id="@note.Id"
+                                              class="d-inline" onsubmit="return confirm('Notitie verwijderen?')">
+                                            <button type="submit" class="btn btn-sm btn-outline-danger">
+                                                <img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABgAAAAYCAYAAADgdz34AAAACXBIWXMAAAsTAAALEwEAmpwYAAAAo0lEQVR4nGNgGBHg////Df8xQQc5BlEFMAyYBcMD/P//fwYFoTODGAuqKbCgkhgLYnFF2n8cfCQQTYwF9hRYYEOMBYoUWCBHjAWs/////0uGBb/////PQtACqMYnZFjwgCjDoRqPkWHBQVIsWEGGBYtJsaCLDAtaSLEglwwL0kixwJ8MC9xJscDwP+lAkxQLhMmwgJtoC6CWfCHB8NckGT6kAACQz2Lbp/qcHgAAAABJRU5ErkJggg==" alt="waste" />
+                                            </button>
+                                        </form>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+
+                @* Mobiele kaarten — verborgen op md, zichtbaar op kleine schermen *@
+                <div class="d-md-none p-3">
+                    @foreach (var note in Model.Notes)
+                    {
+                        <div class="card bg-dark border-secondary mb-3">
+                            <div class="card-body">
+                                <span class="badge mb-2" style="background:#7c3aed">@note.ItemName</span>
+                                <input type="checkbox" id="edit-mobile-@note.Id" class="edit-toggle d-none" />
+                                <p class="view-text text-white mb-2">@note.Text</p>
+                                <div class="edit-form">
+                                    <form method="post" asp-page-handler="Edit" asp-route-id="@note.Id">
+                                        <input type="text" name="text" value="@note.Text"
+                                               class="form-control form-control-sm bg-dark text-white border-secondary mb-2" />
+                                        <div class="d-flex gap-2">
+                                            <button type="submit" class="btn btn-sm btn-success flex-fill">Opslaan</button>
+                                            <label for="edit-mobile-@note.Id" class="btn btn-sm btn-secondary flex-fill">Annuleer</label>
+                                        </div>
+                                    </form>
+
+                                </div>
+                                @* Mobiele actieknoppen *@
+                                <div class="mt-2 d-flex gap-2">
+                                    <label for="edit-mobile-@note.Id" class="btn btn-sm btn-outline-light flex-fill">
+                                        <img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABgAAAAYCAYAAADgdz34AAAACXBIWXMAAAsTAAALEwEAmpwYAAAAnElEQVR4nO3SsQnCUBRA0b+AhQSHsVEnUcRBTOkEFuJIuoHiBCKC/REhQohGJL4UQm73m3vf+7yUOlJKWOCICzboRcpzr2zaDpwjxOMPkUPU1HlNZB4hVxPJI+VPVo2lX8ifTFKL8mUn/yP5A2RY18ib33kZDMLlmGFYevdLm/w+Oba4ViJZ5Lfsi2lvGIVIK4ETdsUm0/BAR3rDHUE+7lIQQqREAAAAAElFTkSuQmCC" alt="pencil--v1" />
+                                    </label>
+                                    <form method="post" asp-page-handler="Delete" asp-route-id="@note.Id"
+                                          onsubmit="return confirm('Notitie verwijderen?')">
+                                        <button type="submit" class="btn btn-sm btn-outline-danger flex-fill">
+                                            <img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABgAAAAYCAYAAADgdz34AAAACXBIWXMAAAsTAAALEwEAmpwYAAAAo0lEQVR4nGNgGBHg////Df8xQQc5BlEFMAyYBcMD/P//fwYFoTODGAuqKbCgkhgLYnFF2n8cfCQQTYwF9hRYYEOMBYoUWCBHjAWs/////0uGBb/////PQtACqMYnZFjwgCjDoRqPkWHBQVIsWEGGBYtJsaCLDAtaSLEglwwL0kixwJ8MC9xJscDwP+lAkxQLhMmwgJtoC6CWfCHB8NckGT6kAACQz2Lbp/qcHgAAAABJRU5ErkJggg==" alt="waste" />
+                                        </button>
+                                    </form>
+                                </div>
+                            </div>
+                        </div>
+                    }
+                </div>
+            }
+        </div>
+
+        @* Paginering — alleen tonen als er meerdere pagina's zijn *@
+        @if (Model.TotalPages > 1)
+        {
+            <div class="d-flex justify-content-center gap-1 my-3">
+                @if (Model.PageNumber > 1)
+                {
+                    <a asp-page="/Notities/Index" asp-route-PageNumber="@(Model.PageNumber - 1)"
+                       asp-route-FilterItemId="@Model.FilterItemId" class="btn btn-outline-light">Vorige</a>
+                }
+                @for (int i = 1; i <= Model.TotalPages; i++)
+                {
+                    <a asp-page="/Notities/Index" asp-route-PageNumber="@i"
+                       asp-route-FilterItemId="@Model.FilterItemId" class="btn btn-outline-primary">@i</a>
+                }
+                @if (Model.PageNumber < Model.TotalPages)
+                {
+                    <a asp-page="/Notities/Index" asp-route-PageNumber="@(Model.PageNumber + 1)"
+                       asp-route-FilterItemId="@Model.FilterItemId" class="btn btn-outline-light">Volgende</a>
+                }
+            </div>
+        }
+    </div>
+</div>

@@ -1,0 +1,297 @@
+﻿@page "{id:int}"
+@model CollectorHub.Pages.Owners.EditModel
+@{
+    ViewData["Title"] = "Eigenaar bewerken";
+    Layout = null;
+}
+
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+    <meta charset="utf-8" />
+
+    <!-- Zorgt ervoor dat de pagina goed werkt op mobiele apparaten -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <title>@ViewData["Title"] — CollectorHub</title>
+
+    <link rel="icon" type="image/x-icon" href="/favicon.ico?v=2" />
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet" />
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css" rel="stylesheet" />
+
+    <link rel="stylesheet" href="~/css/Owners.css" asp-append-version="true" />
+</head>
+<body>
+
+    <!-- Hoofdcontainer van de pagina -->
+    <div class="app-page">
+
+        <!-- Navigatiebalk bovenaan de pagina -->
+        <nav class="navbar navbar-expand-lg collector-navbar">
+            <div class="container">
+
+                <!-- Logo en naam van de applicatie -->
+                <a class="navbar-brand" asp-page="/Dashboard/Index">
+                    <i class="bi bi-controller brand-icon"></i>
+                    CollectorHub
+                    <span class="beta-pill">BETA</span>
+                </a>
+
+                <input type="checkbox" id="nav-toggle" hidden>
+                <label for="nav-toggle" class="hamburger-btn">
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                </label>
+
+                <!-- Navigatielinks -->
+                <div class="navbar-collapse" id="navbarNav">
+                    <ul class="navbar-nav ms-auto gap-1">
+                        <li class="nav-item">
+                            <a class="nav-link" asp-page="/Items/Index">
+                                <i class="bi bi-controller me-1"></i>Games
+                            </a>
+                        </li>
+
+                        <li class="nav-item">
+                            <a class="nav-link active" asp-page="/Owners/Index">
+                                <i class="bi bi-people me-1"></i>Eigenaren
+                            </a>
+                        </li>
+
+                        <li class="nav-item">
+                            <a class="nav-link" asp-page="/Conditions/Index">
+                                <i class="bi bi-stars me-1"></i>Condities
+                            </a>
+                        </li>
+
+                        <li class="nav-item">
+                            <a class="nav-link" asp-page="/Notes/Index">
+                                <i class="bi bi-paper me-1"></i>Notities
+                            </a>
+                        </li>
+
+                        <li class="nav-item">
+                            <a class="nav-link" asp-page="/Photos/Index">
+                                <i class="bi bi-image me-1"></i>Photos
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </nav>
+
+        <!-- Hoofdinhoud van de pagina -->
+        <main class="content">
+
+            <!-- Paginaheader met titel en terugknop -->
+            <section class="page-header">
+                <div class="title-area">
+                    <div class="title-row">
+                        <span class="title-icon">
+                            <i class="bi bi-pencil"></i>
+                        </span>
+                        <h1>Eigenaar bewerken</h1>
+                    </div>
+
+                    <p>Wijzig de gegevens van deze eigenaar</p>
+                </div>
+
+                <!-- Link terug naar de eigenarenlijst -->
+                <a asp-page="/Owners/Index" class="new-button">
+                    Terug naar lijst
+                </a>
+            </section>
+
+            <!-- Formuliersectie voor het aanpassen van eigenaargegevens -->
+            <section class="form-section">
+                <div class="form-card-dark">
+                    <form method="post">
+
+                        <!-- Verborgen veld met het Id van de eigenaar -->
+                        <input type="hidden" asp-for="Owner.Id" />
+
+                        <!-- Naam van de eigenaar -->
+                        <div class="form-group">
+                            <label asp-for="Owner.Name">Naam</label>
+                            <input asp-for="Owner.Name" class="form-control-dark" />
+                            <span asp-validation-for="Owner.Name" class="error"></span>
+                        </div>
+
+                        <!-- E-mailadres van de eigenaar -->
+                        <div class="form-group">
+                            <label asp-for="Owner.Email">E-mail</label>
+                            <input asp-for="Owner.Email" class="form-control-dark" />
+                            <span asp-validation-for="Owner.Email" class="error"></span>
+                        </div>
+
+                        <!-- Contacttype van de eigenaar -->
+                        <div class="form-group">
+                            <label asp-for="Owner.ContactType">Contact type</label>
+                            <select asp-for="Owner.ContactType" class="form-control-dark">
+                                <option value="E-mail">E-mail</option>
+                                <option value="Tel">Tel</option>
+                            </select>
+                        </div>
+
+                        <!-- Aantal gekoppelde items. Dit veld is alleen-lezen -->
+                        <div class="form-group">
+                            <label asp-for="Owner.ItemCount">Aantal items</label>
+                            <input asp-for="Owner.ItemCount" type="number" class="form-control-dark" readonly />
+                        </div>
+
+                        <!-- Status van de eigenaar -->
+                        <div class="form-group">
+                            <label asp-for="Owner.Status">Status</label>
+                            <select asp-for="Owner.Status" class="form-control-dark">
+                                <option value="Actief">Actief</option>
+                                <option value="Uitgeleend">Uitgeleend</option>
+                                <option value="Favoriet">Favoriet</option>
+                                <option value="Nieuw">Nieuw</option>
+                            </select>
+                        </div>
+
+                        <!-- Actieknoppen voor annuleren of opslaan -->
+                        <div class="form-actions">
+                            <a asp-page="/Owners/Index" class="cancel-btn-dark">Annuleren</a>
+                            <button type="submit" class="save-btn-dark">Wijzigingen opslaan</button>
+                        </div>
+                    </form>
+                </div>
+            </section>
+
+            <!-- Sectie met items die aan deze eigenaar gekoppeld zijn -->
+            <section class="owner-items-section">
+                <div class="owner-items-card">
+
+                    <!-- Header van de gekoppelde items kaart -->
+                    <div class="owner-items-header">
+                        <div>
+                            <h2>Items van deze eigenaar</h2>
+                            <p>Hier zie je welke items gekoppeld zijn aan deze eigenaar.</p>
+                        </div>
+
+                        <!-- Aantal gekoppelde items -->
+                        <span>@Model.OwnerItems.Count items</span>
+                    </div>
+
+                    <!-- Formulier om een item aan deze eigenaar te koppelen -->
+                    <form method="post" asp-page-handler="AssignItem" class="owner-assign-form">
+
+                        <!-- Verborgen veld met het Id van de eigenaar -->
+                        <input type="hidden" asp-for="Owner.Id" />
+
+                        <!-- Dropdown met beschikbare items zonder eigenaar -->
+                        <select asp-for="SelectedItemId" class="form-control-dark">
+                            <option value="0">Kies een item zonder eigenaar...</option>
+
+                            @foreach (var item in Model.AvailableItems)
+                            {
+                                <option value="@item.Id">@item.Name</option>
+                            }
+                        </select>
+
+                        <!-- Knop om het geselecteerde item te koppelen -->
+                        <button type="submit" class="save-btn-dark">
+                            Item koppelen
+                        </button>
+                    </form>
+
+                    @if (Model.OwnerItems.Count == 0)
+                    {
+                        <!-- Bericht wanneer deze eigenaar nog geen gekoppelde items heeft -->
+                        <div class="owner-items-empty">
+                            Deze eigenaar heeft nog geen items.
+                        </div>
+                    }
+                    else
+                    {
+                        <!-- Lijst met gekoppelde items -->
+                        <div class="owner-items-list">
+                            @foreach (var item in Model.OwnerItems)
+                            {
+                                <div class="owner-item-row">
+
+                                    <!-- Icoon van het item -->
+                                    <div class="owner-item-icon">
+                                        <i class="bi bi-controller"></i>
+                                    </div>
+
+                                    <!-- Naam en Id van het item -->
+                                    <div class="owner-item-info">
+                                        <strong>@item.Name</strong>
+                                        <span>Item ID: @item.Id</span>
+                                    </div>
+
+                                    <!-- Acties voor het gekoppelde item -->
+                                    <div class="owner-item-actions">
+
+                                        <!-- Link naar de edit-pagina van het item -->
+                                        <a asp-page="/Items/Edit" asp-route-id="@item.Id" class="owner-item-edit">
+                                            <i class="bi bi-pencil"></i>
+                                        </a>
+
+                                        <!-- Formulier om het item los te koppelen van deze eigenaar -->
+                                        <form method="post" asp-page-handler="RemoveItem" asp-route-itemId="@item.Id">
+                                            <input type="hidden" asp-for="Owner.Id" />
+
+                                            <button type="submit" class="owner-item-remove" title="Item loskoppelen">
+                                                <i class="bi bi-x-lg"></i>
+                                            </button>
+                                        </form>
+                                    </div>
+                                </div>
+                            }
+                        </div>
+                    }
+                </div>
+            </section>
+        </main>
+
+        <footer class="owners-footer">
+            <p>CollectorHub © 2026</p>
+        </footer>
+
+    </div>
+
+    <!-- Toastmelding na opslaan, koppelen of loskoppelen -->
+    @if (TempData["ToastMessage"] != null)
+    {
+        <div id="ownersToast" class="owners-toast @TempData["ToastType"]">
+            <div class="owners-toast-icon">
+                @if (TempData["ToastType"]?.ToString() == "danger")
+                {
+                    <i class="bi bi-x-circle"></i>
+                }
+                else
+                {
+                    <i class="bi bi-check-circle"></i>
+                }
+            </div>
+
+            <div class="owners-toast-content">
+                <strong>Melding</strong>
+                <span>@TempData["ToastMessage"]</span>
+            </div>
+        </div>
+    }
+
+    <!-- Script om de toastmelding automatisch te verbergen -->
+    <script>
+            document.addEventListener("DOMContentLoaded", function () {
+                const toast = document.getElementById("ownersToast");
+
+                if (toast) {
+                    setTimeout(function () {
+                        toast.classList.add("hide");
+                    }, 3000);
+
+                    setTimeout(function () {
+                        toast.remove();
+                    }, 3400);
+                }
+            });
+    </script>
+    <script src="/js/page-transition.js"></script>
+</body>
+</html>

@@ -1,0 +1,114 @@
+﻿@page
+@model CollectorHub.Pages.Conditions.IndexModel
+@{
+    ViewData["Title"] = "Condities beheren";
+}
+
+<div class="container mt-4">
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div class="d-flex align-items-center gap-3">
+            <div style="width:38px;height:38px;background:#252538;border:1px solid #2a2a3d;border-radius:10px;display:flex;align-items:center;justify-content:center;">
+                <i class="bi bi-stars" style="color:#7F77DD;font-size:1.1rem;"></i>
+            </div>
+            <h1 style="font-size:1.2rem;font-weight:500;color:#fff;margin:0;">Condities beheren</h1>
+        </div>
+        <a asp-page="Create" class="btn-primary-ch">
+            <i class="bi bi-plus-lg"></i> Nieuwe conditie
+        </a>
+    </div>
+
+    @if (TempData["Success"] != null)
+    {
+        <div class="ch-alert-success mb-3">
+            <i class="bi bi-check-lg me-2"></i> @TempData["Success"]
+        </div>
+    }
+    @if (TempData["Error"] != null)
+    {
+        <div class="ch-alert-error mb-3">
+            <i class="bi bi-exclamation-triangle me-2"></i> @TempData["Error"]
+        </div>
+    }
+
+    <!-- Stat kaartjes -->
+    <div class="row g-3 mb-4">
+        <div class="col-md-4">
+            <div class="stat-card">
+                <div class="stat-value">@Model.Conditions.Count</div>
+                <div class="stat-label">Condities</div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="stat-card">
+                <div class="stat-value">@Model.TotaalItemsGekoppeld</div>
+                <div class="stat-label">Items gekoppeld</div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="stat-card">
+                <div class="stat-value">0</div>
+                <div class="stat-label">Dubbele namen</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Tabel -->
+    @if (!Model.Conditions.Any())
+    {
+        <div class="ch-alert-info">
+            <i class="bi bi-info-circle me-2"></i>
+            Nog geen condities. Klik op <strong>Nieuwe conditie</strong> om te beginnen.
+        </div>
+    }
+    else
+    {
+        <div class="ch-table-wrap">
+            <table class="table mb-0">
+                <thead>
+                    <tr>
+                        <th>Naam</th>
+                        <th>Items</th>
+                        <th>Status</th>
+                        <th>Acties</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var c in Model.Conditions)
+                    {
+                        var badgeClass = c.Name.ToLower() switch
+                        {
+                            "nieuwstaat" => "badge-nieuwstaat",
+                            "zeer goed" => "badge-zeergoed",
+                            "goed" => "badge-goed",
+                            "gebruikt" => "badge-gebruikt",
+                            "beschadigd" => "badge-beschadigd",
+                            _ => "badge-goed"
+                        };
+                        <tr>
+                            <td style="font-weight:500;color:#fff;">@c.Name</td>
+                            <td style="color:rgba(255,255,255,0.6);">
+                                @Model.AantalPerConditie.GetValueOrDefault(c.Id, 0)
+                            </td>
+                            <td>
+                                <span class="cond-badge @badgeClass">actief</span>
+                            </td>
+                            <td>
+                                <div class="d-flex gap-2">
+                                    <a asp-page="Edit" asp-route-id="@c.Id"
+                                       class="btn-icon" title="Bewerken">
+                                        <i class="bi bi-pencil"></i>
+                                    </a>
+                                    <a asp-page="Delete" asp-route-id="@c.Id"
+                                       class="btn-icon danger" title="Verwijderen">
+                                        <i class="bi bi-trash"></i>
+                                    </a>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>

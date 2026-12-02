@@ -1,0 +1,140 @@
+﻿@page "{id:int}"
+@model CollectorHub.Pages.Owners.DeleteModel
+@{
+    ViewData["Title"] = "Eigenaar verwijderen";
+    Layout = null;
+}
+
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] — CollectorHub</title>
+
+    <link rel="icon" type="image/x-icon" href="/favicon.ico?v=2" />
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet" />
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css" rel="stylesheet" />
+    <link rel="stylesheet" href="~/css/Owners.css" asp-append-version="true" />
+</head>
+<body>
+    <div class="app-page">
+        <nav class="navbar navbar-expand-lg collector-navbar">
+            <div class="container">
+                <a class="navbar-brand" asp-page="/Dashboard/Index">
+                    <i class="bi bi-controller brand-icon"></i>
+                    CollectorHub
+                    <span class="beta-pill">BETA</span>
+                </a>
+
+                <input type="checkbox" id="nav-toggle" hidden>
+                <label for="nav-toggle" class="hamburger-btn">
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                </label>
+
+                <div class="navbar-collapse" id="navbarNav">
+                    <ul class="navbar-nav ms-auto gap-1">
+                        <li class="nav-item">
+                            <a class="nav-link" asp-page="/Items/Index">
+                                <i class="bi bi-controller me-1"></i>Games
+                            </a>
+                        </li>
+
+                        <li class="nav-item">
+                            <a class="nav-link active" asp-page="/Owners/Index">
+                                <i class="bi bi-people me-1"></i>Eigenaren
+                            </a>
+                        </li>
+
+                        <li class="nav-item">
+                            <a class="nav-link" asp-page="/Conditions/Index">
+                                <i class="bi bi-stars me-1"></i>Condities
+                            </a>
+                        </li>
+
+                        <li class="nav-item">
+                            <a class="nav-link" asp-page="/Notes/Index">
+                                <i class="bi bi-paper me-1"></i>Notities
+                            </a>
+                        </li>
+
+                        <li class="nav-item">
+                            <a class="nav-link" asp-page="/Photos/Index">
+                                <i class="bi bi-image me-1"></i>Photos
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </nav>
+
+        <main class="content">
+            <section class="page-header">
+                <div class="title-area">
+                    <div class="title-row">
+                        <span class="title-icon">
+                            <i class="bi bi-trash"></i>
+                        </span>
+                        <h1>Eigenaar verwijderen</h1>
+                    </div>
+                    <p>Deze eigenaar wordt verwijderd. Gekoppelde items blijven bestaan, maar krijgen geen eigenaar meer.</p>
+                </div>
+
+                <a asp-page="/Owners/Index" class="new-button">
+                    Terug naar lijst
+                </a>
+            </section>
+
+            <section class="form-section">
+                <div class="form-card-dark delete-card-dark">
+                    <h2>Weet je zeker dat je deze eigenaar wilt verwijderen?</h2>
+
+                    <div class="delete-owner-preview">
+                        <div class="avatar">
+                            <i class="bi bi-people"></i>
+                        </div>
+
+                        <div>
+                            <strong>@Model.Owner.Name</strong>
+                            <p><i class="bi bi-envelope-fill me-1"></i>@Model.Owner.Email</p>
+                        </div>
+                    </div>
+
+                    <div class="delete-details">
+                        <div>
+                            <span>Contact</span>
+                            <strong>@Model.Owner.ContactType</strong>
+                        </div>
+
+                        <div>
+                            <span>Items</span>
+                            <strong>@Model.Owner.ItemCount</strong>
+                        </div>
+
+                        <div>
+                            <span>Status</span>
+                            <strong>@Model.Owner.Status</strong>
+                        </div>
+                    </div>
+
+                    <form method="post">
+                        <input type="hidden" asp-for="Owner.Id" />
+
+                        <div class="form-actions">
+                            <a asp-page="/Owners/Index" class="cancel-btn-dark">Annuleren</a>
+                            <button type="submit" class="delete-btn-dark">Verwijderen</button>
+                        </div>
+                    </form>
+                </div>
+            </section>
+        </main>
+
+        <footer class="owners-footer">
+            <p>CollectorHub © 2026</p>
+        </footer>
+
+    <script src="/js/page-transition.js"></script>
+</body>
+</html>

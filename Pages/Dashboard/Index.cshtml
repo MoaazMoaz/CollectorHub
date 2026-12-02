@@ -1,0 +1,288 @@
+﻿@page
+@model CollectorHub.Pages.Dashboard.IndexModel
+@{
+    ViewData["Title"] = "Dashboard";
+    Layout = null;
+}
+
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+    <meta charset="utf-8" />
+
+    <!-- Zorgt ervoor dat de pagina goed schaalt op mobiele apparaten -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <title>Dashboard - CollectorHub</title>
+
+    <link rel="icon" type="image/x-icon" href="/favicon.ico?v=2" />
+    <link rel="stylesheet" href="/css/Dashboard.css" />
+    <link href="https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css" rel="stylesheet">
+</head>
+<body>
+
+    <input type="checkbox" id="dash-nav-toggle" hidden>
+
+    <!-- Hoofdcontainer van de dashboardpagina -->
+    <div class="main-dashboard-page">
+
+        <!-- Zijbalk met navigatie -->
+        <aside class="main-dashboard-sidebar">
+
+            <div class="dash-sidebar-top">
+                <!-- Logo en projectnaam -->
+                <div class="main-dashboard-brand">
+                    <span class="main-dashboard-logo">
+                        <i class="bx bx-joystick"></i>
+                    </span>
+                    <span>Collector<span>Hub</span></span>
+                </div>
+                <label for="dash-nav-toggle" class="dash-sidebar-close">
+                    <i class="bx bx-x"></i>
+                </label>
+            </div>
+
+            <!-- Navigatiemenu in de zijbalk -->
+            <nav class="main-dashboard-nav">
+                <a href="/Dashboard" class="active">
+                    <i class="bx bx-grid-alt"></i>
+                    <span>Dashboard</span>
+                </a>
+
+                <a href="/Items">
+                    <i class="bx bx-joystick"></i>
+                    <span>Items</span>
+                </a>
+
+                <a href="/Owners">
+                    <i class="bx bx-group"></i>
+                    <span>Eigenaren</span>
+                </a>
+
+                <a href="/Conditions">
+                    <i class="bx bx-star"></i>
+                    <span>Condities</span>
+                </a>
+
+                <a href="/Notities">
+                    <i class="bx bx-note"></i>
+                    <span>Notities</span>
+                </a>
+
+                <a href="/Photos">
+                    <i class="bx bx-images"></i>
+                    <span>Foto's</span>
+                </a>
+            </nav>
+
+            <!-- Informatiekaart onderaan de zijbalk -->
+            <div class="main-dashboard-side-card">
+                <strong>Project</strong>
+                <p>Verzamelaars-applicatie voor het beheren van items, eigenaren, condities, notities en foto’s.</p>
+            </div>
+        </aside>
+
+        <!-- Hoofdinhoud van het dashboard -->
+        <main class="main-dashboard-content">
+
+            <!-- Titel en snelle knoppen bovenaan de pagina -->
+            <header class="main-dashboard-header">
+                <div class="dash-header-top">
+                    <div>
+                        <h1>CollectorHub Dashboard</h1>
+                        <p>Overzicht van je volledige verzameling</p>
+                    </div>
+                    <label for="dash-nav-toggle" class="dash-hamburger-btn">
+                        <span></span>
+                        <span></span>
+                        <span></span>
+                    </label>
+                </div>
+
+                <div class="main-dashboard-actions">
+                    <a href="/Items/Create">+ Nieuw item</a>
+                    <a href="/Owners/Create">+ Nieuwe eigenaar</a>
+                </div>
+            </header>
+
+            <!-- Overzichtskaarten met statistieken -->
+            <section class="main-dashboard-stats">
+
+                <!-- Totaal aantal items -->
+                <div class="main-stat-card gradient-purple">
+                    <span>Totaal items</span>
+                    <strong>@Model.TotalItems</strong>
+                    <small>Items in de verzameling</small>
+                </div>
+
+                <!-- Totaal aantal eigenaren -->
+                <div class="main-stat-card gradient-blue">
+                    <span>Eigenaren</span>
+                    <strong>@Model.TotalOwners</strong>
+                    <small>Geregistreerde eigenaren</small>
+                </div>
+
+                <!-- Totaal aantal condities -->
+                <div class="main-stat-card gradient-cyan">
+                    <span>Condities</span>
+                    <strong>@Model.TotalConditions</strong>
+                    <small>Beschikbare condities</small>
+                </div>
+
+                <!-- Totaal aantal notities -->
+                <div class="main-stat-card gradient-pink">
+                    <span>Notities</span>
+                    <strong>@Model.TotalNotes</strong>
+                    <small>Notities bij items</small>
+                </div>
+
+                <!-- Totaal aantal foto's -->
+                <div class="main-stat-card gradient-cyan">
+                    <span>Foto's</span>
+                    <strong>@Model.TotalPhotos</strong>
+                    <small>Foto’s van items</small>
+                </div>
+
+                <!-- Aantal items zonder gekoppelde eigenaar -->
+                <div class="main-stat-card gradient-warning">
+                    <span>Zonder eigenaar</span>
+                    <strong>@Model.ItemsWithoutOwner</strong>
+                    <small>Items zonder gekoppelde eigenaar</small>
+                </div>
+            </section>
+
+            <!-- Grid met dashboardpanelen -->
+            <section class="main-dashboard-grid">
+
+                <!-- Paneel met recent toegevoegde items -->
+                <div class="dashboard-panel large">
+                    <div class="panel-header">
+                        <div>
+                            <h2>Recente items</h2>
+                            <p>Laatst toegevoegde items in de verzameling</p>
+                        </div>
+
+                        <a href="/Items">Alles bekijken</a>
+                    </div>
+
+                    <!-- Lijst met recent toegevoegde items -->
+                    <div class="dashboard-list">
+                        @if (Model.RecentItems.Count == 0)
+                        {
+                            <!-- Bericht wanneer er geen items zijn gevonden -->
+                            <div class="dashboard-empty">Geen items gevonden.</div>
+                        }
+                        else
+                        {
+                            <!-- Toont elk recent toegevoegd item uit het model -->
+                            @foreach (var item in Model.RecentItems)
+                            {
+                                <div class="dashboard-list-row">
+                                    <div class="dashboard-list-icon">
+                                        <i class="bx bx-joystick"></i>
+                                    </div>
+
+                                    <div>
+                                        <strong>@item.Name</strong>
+                                        <span>Item ID: @item.Id</span>
+                                    </div>
+                                </div>
+                            }
+                        }
+                    </div>
+                </div>
+
+                <!-- Paneel met informatie over eigenaren -->
+                <div class="dashboard-panel">
+                    <div class="panel-header">
+                        <div>
+                            <h2>Eigenaren</h2>
+                            <p>Overzicht van eigenaren</p>
+                        </div>
+
+                        <a href="/Owners">Open</a>
+                    </div>
+
+                    <div class="mini-metric">
+                        <span>Totaal eigenaren</span>
+                        <strong>@Model.TotalOwners</strong>
+                    </div>
+
+                    <div class="mini-metric">
+                        <span>Items zonder eigenaar</span>
+                        <strong>@Model.ItemsWithoutOwner</strong>
+                    </div>
+                </div>
+
+                <!-- Paneel met informatie over condities -->
+                <div class="dashboard-panel">
+                    <div class="panel-header">
+                        <div>
+                            <h2>Condities</h2>
+                            <p>Item condities beheren</p>
+                        </div>
+
+                        <a href="/Conditions">Open</a>
+                    </div>
+
+                    <div class="mini-metric">
+                        <span>Totaal condities</span>
+                        <strong>@Model.TotalConditions</strong>
+                    </div>
+
+                    <div class="mini-metric">
+                        <span>Items zonder conditie</span>
+                        <strong>@Model.ItemsWithoutCondition</strong>
+                    </div>
+                </div>
+
+                <!-- Paneel met snelle acties -->
+                <div class="dashboard-panel quick-actions">
+                    <div class="panel-header">
+                        <div>
+                            <h2>Snelle acties</h2>
+                            <p>Direct naar belangrijke functies</p>
+                        </div>
+                    </div>
+
+                    <!-- Snelkoppelingen naar belangrijke aanmaakpagina's -->
+                    <div class="quick-action-grid">
+                        <a href="/Items/Create">
+                            <i class="bx bx-joystick"></i>
+                            <span>Item toevoegen</span>
+                        </a>
+
+                        <a href="/Owners/Create">
+                            <i class="bx bx-user-plus"></i>
+                            <span>Eigenaar toevoegen</span>
+                        </a>
+
+                        <a href="/Conditions/Create">
+                            <i class="bx bx-star"></i>
+                            <span>Conditie toevoegen</span>
+                        </a>
+
+                        <a href="/Notities">
+                            <i class="bx bx-note"></i>
+                            <span>Notitie toevoegen</span>
+                        </a>
+
+                        <a href="/Photos">
+                            <i class="bx bx-image-add"></i>
+                            <span>Photo toevoegen</span>
+                        </a>
+                    </div>
+                </div>
+
+            </section>
+
+            <footer class="dashboard-footer">
+                <p>CollectorHub © 2026</p>
+            </footer>
+
+        </main>
+    </div>
+
+    <script src="/js/page-transition.js"></script>
+</body>
+</html>

@@ -1,0 +1,83 @@
+﻿@page
+@model CollectorHub.Pages.Conditions.CreateModel
+@{
+    ViewData["Title"] = "Nieuwe conditie";
+}
+
+<div class="container mt-4" style="max-width:600px;">
+
+    <div class="d-flex align-items-center gap-3 mb-4">
+        <a asp-page="Index" class="btn-icon"><i class="bi bi-arrow-left"></i></a>
+        <h1 style="font-size:1.2rem;font-weight:500;color:#fff;margin:0;">
+            <i class="bi bi-stars" style="color:#7F77DD;margin-right:6px;"></i>Nieuwe conditie
+        </h1><!--Stars Icon-->
+    </div>
+
+    @if (TempData["Success"] != null)
+    {
+        <div class="ch-alert-success mb-3">
+            <i class="bi bi-check-lg me-2"></i> @TempData["Success"]
+        </div>
+    }
+    @if (TempData["Error"] != null)
+    {
+        <div class="ch-alert-error mb-3">
+            <i class="bi bi-exclamation-triangle me-2"></i> @TempData["Error"]/*Triangle icon*/
+        </div>
+    }
+
+    <div class="ch-dark-card">
+        <form method="post">
+            <div class="mb-3">
+                <label asp-for="Condition.Name" class="ch-label">Naam *</label>
+                <input asp-for="Condition.Name" class="ch-input" placeholder="bv. Nieuwstaat" />
+                <span asp-validation-for="Condition.Name" class="text-danger small"></span>
+            </div>
+            <div class="mb-4">
+                <label asp-for="Condition.Description" class="ch-label">
+                    Omschrijving <span style="opacity:.5">(optioneel)</span>
+                </label>
+                <textarea asp-for="Condition.Description" class="ch-input"
+                          rows="3" placeholder="Korte omschrijving..."></textarea>
+            </div>
+            <div class="mb-4">
+                <div class="ch-label mb-2">Kies een conditie :</div>
+                <div class="d-flex flex-wrap gap-2">
+                    <button type="button" class="cond-select-btn badge-nieuwstaat" onclick="selectConditie('Nieuwestaat')">Nieuwstaat</button>
+                    <button type="button" class="cond-select-btn badge-zeergoed"   onclick="selectConditie('Zeer goed')">Zeer goed</button>
+                    <button type="button" class="cond-select-btn badge-goed" onclick="selectConditie('Goed')">Goed</button>
+                    <button type="button" class="cond-select-btn badge-gebruikt" onclick="selectConditie('Gebruikt')">Gebruikt</button>
+                    <button type="button" class="cond-select-btn badge-beschadigd" onclick="selectConditie('Beschadigd')">Beschadigd</button>
+                </div>
+            </div>
+            <div class="d-flex gap-2">
+                <button type="submit" class="btn-primary-ch">
+                    <i class="bi bi-check-lg"></i> Opslaan
+                </button>
+                <a asp-page="Index" class="btn-cancel-ch">Annuleren</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        function selectConditie(naam) {
+            // Zet de naam van de conditie in het input veld
+            document.getElementById("Condition_Name").value = naam;
+            // Verwijder de 'selected' klasse van alle knoppen
+            function selectConditie(naam){
+                document.getElementById("Condition_Name").value = naam;
+                document.querySelectorAll(".cond-select-btn").forEach(b => b.classList.remove("selected"));
+                event.target.classList.add("selected");
+            }
+            });
+            // Voeg de 'selected' klasse toe aan de geklikte knop
+            event.target.classList.add("selected");
+        }
+    </script>
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/conditions.css" asp-append-version="true" />
+}

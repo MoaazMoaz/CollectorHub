@@ -1,0 +1,295 @@
+﻿@page
+@model CollectorHub.Pages.Photos.IndexModel
+
+<style>
+    .lightbox-toggle {
+        display: none;
+    }
+
+    .lightbox-overlay {
+        display: none;
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0, 0, 0, 0.85);
+        z-index: 9999;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .lightbox-toggle:checked + .lightbox-overlay {
+        display: flex;
+    }
+
+    .lightbox-content img {
+        max-width: 90vw;
+        max-height: 80vh;
+        object-fit: contain;
+        border-radius: 8px;
+    }
+
+    .photo-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 4px;
+    }
+
+    .photo-actions .btn {
+        flex: 1;
+        min-width: 36px;
+    }
+
+    .photos-toast {
+        position: fixed;
+        top: 90px;
+        right: 35px;
+        z-index: 9999;
+        background: #1b1d31;
+        border: 1px solid #30334f;
+        border-radius: 12px;
+        padding: 14px 20px;
+        color: #6cff4f;
+        font-weight: 700;
+        font-size: 14px;
+        box-shadow: 0 0 25px rgba(0,0,0,.35);
+        animation: photos-toast-in .4s ease, photos-toast-out .4s ease 2.6s forwards;
+        overflow: hidden;
+    }
+    .photos-toast::after {
+        content: "";
+        position: absolute;
+        bottom: 0;
+        left: 0;
+        height: 3px;
+        width: 100%;
+        background: #6cff4f;
+        animation: photos-progress 3s linear forwards;
+    }
+    @@keyframes photos-toast-in {
+        from { opacity: 0; transform: translateX(40px); }
+        to { opacity: 1; transform: translateX(0); }
+    }
+    @@keyframes photos-toast-out {
+        from { opacity: 1; transform: translateX(0); }
+        to { opacity: 0; transform: translateX(40px); }
+    }
+    @@keyframes photos-progress {
+        from { width: 100%; }
+        to { width: 0%; }
+    }
+</style>
+<link rel="icon" type="image/x-icon" href="/favicon.ico?v=2" />
+
+<div class="container-fluid mt-4 px-3 px-md-4">
+
+    @if (TempData["Success"] != null)
+    {
+        <div class="photos-toast">✅ @TempData["Success"]</div>
+    }
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h1 class="text-white mb-1">Foto's</h1>
+            <p class="text-white">Foto's per game beheren</p>
+        </div>
+    </div>
+
+     Filter 
+    <div class="card bg-dark border-secondary mb-4">
+        <div class="card-body">
+            <form method="get" class="row g-3 align-items-end">
+                <div class="col-12 col-md-4">
+                    <label class="form-label text-white">Filter op game</label>
+                    <select name="FilterItemId" class="form-select bg-dark text-white border-secondary"
+                            onchange="this.form.submit()">
+                        <option value="">-- Alle games --</option>
+                        @foreach (var item in Model.Items)
+                        {
+                            if (Model.FilterItemId == item.Id)
+                            {
+                                <option value="@item.Id" selected>@item.Name</option>
+                            }
+                            else
+                            {
+                                <option value="@item.Id">@item.Name</option>
+                            }
+                        }
+                    </select>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    Nieuwe foto 
+    @if (Request.Query["EditId"].Count == 0)
+    {
+        <div class="card bg-dark border-secondary mb-4">
+            <div class="card-header border-secondary">
+                <h5 class="text-white mb-0">+ Nieuwe foto uploaden</h5>
+            </div>
+            <div class="card-body">
+                <form method="post" asp-page-handler="Upload">
+                    <div class="row g-3">
+                        <div class="col-12 col-md-4">
+                            <label class="form-label text-white">Game</label>
+                            <select asp-for="NewItemId" class="form-select bg-dark text-white border-secondary" required>
+                                <option value="">-- Kies een game --</option>
+                                @foreach (var item in Model.Items)
+                                {
+                                    <option value="@item.Id">@item.Name</option>
+                                }
+                            </select>
+                        </div>
+                        <div class="col-12 col-md-4">
+                            <label class="form-label text-white">Foto URL</label>
+                            <input type="url" name="PhotoUrl" placeholder="https://..."
+                                   class="form-control bg-dark text-white border-secondary" required />
+                        </div>
+                        <div class="col-6 col-md-2 d-flex align-items-end">
+                            <div class="form-check">
+                                <input asp-for="NewIsMain" class="form-check-input" type="checkbox" />
+                                <label class="form-check-label text-white">Hoofdfoto</label>
+                            </div>
+                        </div>
+                        <div class="col-6 col-md-2 d-flex align-items-end">
+                            <button type="submit" class="btn btn-primary w-100">Toevoegen</button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    }
+
+        Fotogrid
+    <div class="card bg-dark border-secondary">
+        <div class="card-header border-secondary">
+            <h5 class="text-white mb-0">Foto's (@Model.Photos.Count)</h5>
+        </div>
+        <div class="card-body">
+            @if (!Model.Photos.Any())
+            {
+                <p class="text-muted p-2">Geen foto's gevonden.</p>
+            }
+            else
+            {
+                <div class="row g-3">
+                    @foreach (var photo in Model.Photos)
+                    {
+                        bool isEditing = Request.Query["EditId"] == photo.Id.ToString();
+
+                        <div class="col-6 col-md-4 col-lg-3">
+                            <div class="border rounded overflow-hidden h-100"
+                                 style="background:#1a1a2e; border-color: @(photo.IsMain ? "#7c3aed" : "#6c757d") !important;">
+
+                                @if (isEditing)
+                                {
+                                    <form method="post" asp-page-handler="Update" class="p-3 h-100 d-flex flex-column justify-content-between">
+                                        <input type="hidden" name="EditId" value="@photo.Id" />
+
+                                        <div class="mb-2">
+                                            <label class="form-label text-white small">Game</label>
+                                            <select name="EditItemId" class="form-select form-select-sm bg-dark text-white border-secondary" required>
+                                                @foreach (var item in Model.Items)
+                                                {
+                                                    if (photo.ItemId == item.Id)
+                                                    {
+                                                        <option value="@item.Id" selected>@item.Name</option>
+                                                    }
+                                                    else
+                                                    {
+                                                        <option value="@item.Id">@item.Name</option>
+                                                    }
+                                                }
+                                            </select>
+                                        </div>
+
+                                        <div class="mb-2">
+                                            <label class="form-label text-white small">Foto URL</label>
+                                            <input type="url" name="EditPhotoUrl" value="@photo.FilePath"
+                                                   class="form-control form-control-sm bg-dark text-white border-secondary" required />
+                                        </div>
+
+                                        <div class="form-check mb-3">
+                                            <input type="checkbox" name="EditIsMain" class="form-check-input"
+                                                   value="true" @(photo.IsMain ? "checked" : "") />
+                                            <label class="form-check-label text-white small">Hoofdfoto</label>
+                                            <input type="hidden" name="EditIsMain" value="false" />
+                                        </div>
+
+                                        <div class="d-flex gap-1">
+                                            <a href="?FilterItemId=@Model.FilterItemId"
+                                               class="btn btn-sm btn-secondary w-50"><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABgAAAAYCAYAAADgdz34AAAACXBIWXMAAAsTAAALEwEAmpwYAAABKElEQVR4nN1VMU4DMRAc5JkUiJpnECReQAESDY8I9PlJnpCChAr+AUgUgZomPVQgsgaEkUUuMsFEl+ArYKSVTt7xztq7twb+Jbx0bNKTkScBWPuJF31GDkx69tJRbQGTLr0UptZZkEin4pl0UV+A7CYbHx6BzXlOXIu+GY/s1hYIgDPpOtk8zCQxTPyjABDLwEttk16rIBPn9ivfxLldk96nJ3x7kXaWCp6I9Ga1IO8CsB4tfic16mFVBGDDk+PkKm6MvE1Ex5GD38CcO0iy/WLWah2iBDx59k2APC8SvCp45gRbKAUvbWcE2uUE2OAVWZNFzrTpKLZqsTZt9EfLjIq9YqMiM+wG8xwjT1cedo2Pa5OuGn1w/OeTeW9kv8aT2Y/cRYn8bXwAjKYn/kbYakEAAAAASUVORK5CYII=" alt="x"></a>
+                                            <button type="submit" class="btn btn-sm btn-success w-50"><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAB4AAAAeCAYAAAA7MK6iAAAACXBIWXMAAAsTAAALEwEAmpwYAAAAhklEQVR4nO3QwQ2DMAxGYe9R2ITeW7EURwaqOlDCHg9xIq2QMLGrUtXv7D+fFJHo7wJ6YKJo5/7lppgNR+Fcogb4GM5GBnhp/Basw/kMjDus2VfDQKdEr96wOQn4vYCBB3DZHa77Bnh6wI0WLd5ozbBUFrAEfCY441/SwHdnPAG32p+LfrcZbkO9Fhk2VOYAAAAASUVORK5CYII=" alt="save--v1"></button>
+                                        </div>
+                                    </form>
+                                }
+                                else
+                                {
+                                    <input type="checkbox" id="zoom-@photo.Id" class="lightbox-toggle" />
+
+                                    <label for="zoom-@photo.Id" class="lightbox-overlay">
+                                        <div class="position-relative text-center lightbox-content">
+                                            <img src="@photo.FilePath" alt="@photo.ItemName" />
+                                            <div class="mt-2">
+                                                <span class="badge" style="background:#7c3aed;">@photo.ItemName</span>
+                                                @if (photo.IsMain)
+                                                {
+                                                    <span class="badge bg-warning text-dark">⭐ Hoofdfoto</span>
+                                                }
+                                            </div>
+                                            <span class="btn btn-sm btn-secondary position-absolute top-0 end-0 m-1">✕</span>
+                                        </div>
+                                    </label>
+
+                                    <label for="zoom-@photo.Id" style="height:160px; overflow:hidden; width:100%; cursor:pointer; display:block;">
+                                        <img src="@photo.FilePath" alt="@photo.ItemName" class="w-100 h-100" style="object-fit:cover;" />
+                                    </label>
+
+                                    <div class="p-2">
+                                        <div class="d-flex justify-content-between align-items-center mb-2">
+                                            <span class="badge text-truncate" style="background:#7c3aed; max-width:70%;">@photo.ItemName</span>
+                                            @if (photo.IsMain)
+                                            {
+                                                <span class="badge bg-warning text-dark">⭐</span>
+                                            }
+                                        </div>
+
+                                        <small class=" text-white d-block mb-2">@photo.CreatedAt.ToString("dd-MM-yyyy")</small>
+
+                                        <div class="photo-actions">
+                                            @if (!photo.IsMain)
+                                            {
+                                                <form method="post" asp-page-handler="SetMain"
+                                                      asp-route-id="@photo.Id"
+                                                      asp-route-itemId="@photo.ItemId">
+                                                    <button type="submit" class="btn btn-sm btn-outline-warning" title="Hoofdfoto">⭐</button>
+                                                </form>
+                                            }
+
+                                            <button type="button"
+                                               class="btn btn-sm btn-outline-light"
+                                               title="Bewerken"
+                                                    onclick="location.href='?FilterItemId=@Model.FilterItemId&EditId=@photo.Id'">
+                                                <img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABgAAAAYCAYAAADgdz34AAAACXBIWXMAAAsTAAALEwEAmpwYAAAAnElEQVR4nO3SsQnCUBRA0b+AhQSHsVEnUcRBTOkEFuJIuoHiBCKC/REhQohGJL4UQm73m3vf+7yUOlJKWOCICzboRcpzr2zaDpwjxOMPkUPU1HlNZB4hVxPJI+VPVo2lX8ifTFKL8mUn/yP5A2RY18ib33kZDMLlmGFYevdLm/w+Oba4ViJZ5Lfsi2lvGIVIK4ETdsUm0/BAR3rDHUE+7lIQQqREAAAAAElFTkSuQmCC" alt="pencil--v1">
+                                            </button>
+
+                                            <form method="post" asp-page-handler="Delete" asp-route-id="@photo.Id">
+                                                <button type="submit" class="btn btn-sm btn-outline-danger"
+                                                        onclick="return confirm('Foto verwijderen?')">
+                                                    <img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABgAAAAYCAYAAADgdz34AAAACXBIWXMAAAsTAAALEwEAmpwYAAAAo0lEQVR4nGNgGBHg////Df8xQQc5BlEFMAyYBcMD/P//fwYFoTODGAuqKbCgkhgLYnFF2n8cfCQQTYwF9hRYYEOMBYoUWCBHjAWs/////0uGBb/////PQtACqMYnZFjwgCjDoRqPkWHBQVIsWEGGBYtJsaCLDAtaSLEglwwL0kixwJ8MC9xJscDwP+lAkxQLhMmwgJtoC6CWfCHB8NckGT6kAACQz2Lbp/qcHgAAAABJRU5ErkJggg==" alt="waste">
+                                                </button>
+                                            </form>
+                                        </div>
+                                    </div>
+                                }
+
+                            </div>
+                        </div>
+                    }
+                </div>
+            }
+        </div>
+    </div>
+</div>

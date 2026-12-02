@@ -1,0 +1,670 @@
+﻿@page
+@model CollectorHub.Pages.Owners.IndexModel
+@{
+    ViewData["Title"] = "Eigenaren collectie";
+
+    // Deze pagina gebruikt een eigen layout, daarom wordt de gedeelde _Layout niet gebruikt.
+    Layout = null;
+}
+
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+    <meta charset="utf-8" />
+
+    <!-- Zorgt ervoor dat de pagina goed werkt op mobiele apparaten -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <title>@ViewData["Title"] — CollectorHub</title>
+
+    <!-- Favicon voor het browser-tabblad -->
+    <link rel="icon" type="image/x-icon" href="/favicon.ico?v=2" />
+
+    <!-- Bootstrap CSS voor de navigatiebalk en basiscomponenten -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet" />
+
+    <!-- Bootstrap Icons voor iconen in de navigatie, tabel en knoppen -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css" rel="stylesheet" />
+
+    <!-- CSS-bestanden voor de Owners pagina en algemene styling -->
+    <link rel="stylesheet" href="~/css/Owners.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+<body>
+
+    <!-- Hoofdcontainer van de Owners pagina -->
+    <div class="app-page">
+
+        <!-- Navigatiebalk bovenaan de pagina -->
+        <nav class="navbar navbar-expand-lg collector-navbar">
+            <div class="container">
+
+                <!-- Logo en naam van de applicatie -->
+                <a class="navbar-brand" asp-page="/Dashboard/Index">
+                    <i class="bi bi-controller brand-icon"></i>
+                    CollectorHub
+                    <span class="beta-pill">BETA</span>
+                </a>
+
+                <input type="checkbox" id="nav-toggle" hidden>
+                <label for="nav-toggle" class="hamburger-btn">
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                </label>
+
+                <!-- Navigatielinks -->
+                <div class="navbar-collapse" id="navbarNav">
+                    <ul class="navbar-nav ms-auto gap-1">
+                        <li class="nav-item">
+                            <a class="nav-link" asp-page="/Items/Index">
+                                <i class="bi bi-controller me-1"></i>Games
+                            </a>
+                        </li>
+
+                        <li class="nav-item">
+                            <a class="nav-link active" asp-page="/Owners/Index">
+                                <i class="bi bi-people me-1"></i>Eigenaren
+                            </a>
+                        </li>
+
+                        <li class="nav-item">
+                            <a class="nav-link" asp-page="/Conditions/Index">
+                                <i class="bi bi-stars me-1"></i>Condities
+                            </a>
+                        </li>
+
+                        <li class="nav-item">
+                            <a class="nav-link" asp-page="/Notities/Index">
+                                <i class="bi bi-paper me-1"></i>Notities
+                            </a>
+                        </li>
+
+                        <li class="nav-item">
+                            <a class="nav-link" asp-page="/Photos/Index">
+                                <i class="bi bi-image me-1"></i>Photos
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </nav>
+
+        <!-- Hoofdinhoud van de pagina -->
+        <main class="content">
+
+            <!-- Paginaheader met titel, zoekbalk en knop voor nieuwe eigenaar -->
+            <section class="page-header">
+                <div class="title-area">
+                    <div class="title-row">
+                        <span class="title-icon">
+                            <i class="bi bi-people"></i>
+                        </span>
+                        <h1>Eigenaren collectie</h1>
+                    </div>
+
+                    <p>Beheer alle eigenaren van je items</p>
+                </div>
+
+                <!-- Zoekveld en knop om een nieuwe eigenaar toe te voegen -->
+                <div class="owners-header-actions">
+                    <div class="owners-search-box">
+                        <i class="bi bi-search"></i>
+                        <input type="text" id="ownerSearchInput" placeholder="Eigenaar zoeken..." />
+                    </div>
+
+                    <a asp-page="/Owners/Create" class="new-button">
+                        + Nieuwe eigenaar
+                    </a>
+                </div>
+            </section>
+
+            <!-- Statistiekkaarten boven de tabel -->
+            <section class="owners-stats-grid">
+
+                <!-- Totaal aantal eigenaren -->
+                <div class="owners-stat-card">
+                    <span class="owners-stat-label">Totaal eigenaren</span>
+                    <strong>@Model.TotalOwners</strong>
+                </div>
+
+                <!-- Aantal actieve eigenaren -->
+                <div class="owners-stat-card">
+                    <span class="owners-stat-label">Actieve eigenaren</span>
+                    <strong>@Model.ActiveOwners</strong>
+                </div>
+
+                <!-- Totaal aantal gekoppelde items -->
+                <div class="owners-stat-card">
+                    <span class="owners-stat-label">Gekoppelde items</span>
+                    <strong>@Model.TotalLinkedItems</strong>
+                </div>
+
+                <!-- Aantal eigenaren zonder gekoppelde items -->
+                <div class="owners-stat-card">
+                    <span class="owners-stat-label">Zonder items</span>
+                    <strong>@Model.OwnersWithoutItems</strong>
+                </div>
+            </section>
+
+            <!-- Filterknoppen voor de eigenarenlijst -->
+            <section class="owners-filters">
+
+                <!-- Toont alle eigenaren -->
+                <a asp-page="/Owners/Index"
+                   asp-route-filter="all"
+                   class="filter-chip @(Model.Filter == "all" ? "active" : "")">
+                    Alle
+                </a>
+
+                <!-- Toont alleen actieve eigenaren -->
+                <a asp-page="/Owners/Index"
+                   asp-route-filter="active"
+                   class="filter-chip @(Model.Filter == "active" ? "active" : "")">
+                    Actief
+                </a>
+
+                <!-- Toont eigenaren met gekoppelde items -->
+                <a asp-page="/Owners/Index"
+                   asp-route-filter="withitems"
+                   class="filter-chip @(Model.Filter == "withitems" ? "active" : "")">
+                    Met items
+                </a>
+
+                <!-- Toont eigenaren zonder gekoppelde items -->
+                <a asp-page="/Owners/Index"
+                   asp-route-filter="withoutitems"
+                   class="filter-chip @(Model.Filter == "withoutitems" ? "active" : "")">
+                    Zonder items
+                </a>
+            </section>
+
+            <!-- Tabel met eigenaren -->
+            <section class="owners-table">
+
+                <!-- Tabelheader met sorteerknoppen -->
+                <div class="table-head sortable-head">
+                    <button type="button" class="sort-btn active" data-sort="name">
+                        Naam <i class="bi bi-arrow-down-up"></i>
+                    </button>
+
+                    <span>Contact</span>
+
+                    <button type="button" class="sort-btn" data-sort="items">
+                        Items <i class="bi bi-arrow-down-up"></i>
+                    </button>
+
+                    <button type="button" class="sort-btn" data-sort="status">
+                        Status <i class="bi bi-arrow-down-up"></i>
+                    </button>
+
+                    <span>Acties</span>
+                </div>
+
+                <!-- Lijst met eigenaren -->
+                <div class="owners-card">
+                    @if (Model.Owners.Count == 0)
+                    {
+                        <!-- Bericht wanneer er geen eigenaren zijn gevonden -->
+                        <div class="empty-state">
+                            Geen eigenaren gevonden.
+                        </div>
+                    }
+                    else
+                    {
+                        <!-- Toont elke eigenaar uit het model -->
+                        @foreach (var owner in Model.Owners)
+                        {
+                            var sourceId = $"owner-items-source-{owner.Id}";
+
+                            <!-- Rij van één eigenaar. De data-attributen worden gebruikt door JavaScript voor sorteren, zoeken en doorklikken -->
+                            <div class="owner-row"
+                                 data-name="@owner.Name.ToLower()"
+                                 data-items="@owner.ItemCount"
+                                 data-status="@owner.Status.ToLower()"
+                                 data-edit-url="@Url.Page("/Owners/Edit", new { id = owner.Id })">
+
+                                <!-- Naam en e-mailadres van de eigenaar -->
+                                <div class="owner-name">
+                                    <div class="avatar">
+                                        <i class="bi bi-people"></i>
+                                    </div>
+
+                                    <div>
+                                        <strong>@owner.Name</strong>
+                                        <small>@owner.Email</small>
+                                    </div>
+                                </div>
+
+                                <!-- Contacttype van de eigenaar -->
+                                <div class="contact-pill">
+                                    @if (owner.ContactType == "Tel")
+                                    {
+                                        <span>
+                                            <i class="bi bi-telephone-fill me-1"></i>Tel
+                                        </span>
+                                    }
+                                    else
+                                    {
+                                        <span>
+                                            <i class="bi bi-envelope-fill me-1"></i>E-mail
+                                        </span>
+                                    }
+                                </div>
+
+                                <!-- Aantal gekoppelde items en previewknop -->
+                                <div class="items-cell">
+                                    <span class="item-count">@owner.ItemCount</span>
+
+                                    <button type="button"
+                                            class="preview-items-btn"
+                                            data-owner="@owner.Name"
+                                            data-count="@owner.ItemCount"
+                                            data-source="@sourceId">
+                                        Bekijk
+                                    </button>
+                                </div>
+
+                                <!-- Statusbadge van de eigenaar -->
+                                <div>
+                                    <span class="status-badge @owner.StatusClass">
+                                        @owner.Status
+                                    </span>
+                                </div>
+
+                                <!-- Actieknoppen voor bewerken en verwijderen -->
+                                <div class="actions">
+                                    <a asp-page="/Owners/Edit"
+                                       asp-route-id="@owner.Id"
+                                       class="edit"
+                                       title="Bewerken">
+                                        <i class="bi bi-pencil"></i>
+                                    </a>
+
+                                    <a asp-page="/Owners/Delete"
+                                       asp-route-id="@owner.Id"
+                                       class="delete"
+                                       title="Verwijderen">
+                                        <i class="bi bi-trash"></i>
+                                    </a>
+                                </div>
+
+                                <!-- Verborgen bron voor de item-preview modal -->
+                                <div id="@sourceId" class="d-none">
+                                    @if (owner.ItemNames.Count == 0)
+                                    {
+                                        <div class="preview-empty">
+                                            Geen gekoppelde items gevonden.
+                                        </div>
+                                    }
+                                    else
+                                    {
+                                        <ul class="preview-item-list">
+                                            @foreach (var item in owner.ItemNames)
+                                            {
+                                                <li>@item</li>
+                                            }
+                                        </ul>
+                                    }
+                                </div>
+                            </div>
+                        }
+                    }
+                </div>
+
+                <!-- Bericht wanneer zoeken geen resultaten oplevert -->
+                <div id="ownersNoResults" class="owners-no-results d-none">
+                    <div class="no-results-icon">
+                        <i class="bi bi-search"></i>
+                    </div>
+
+                    <h3>Geen eigenaren gevonden</h3>
+                    <p>Probeer een andere zoekterm of voeg een nieuwe eigenaar toe.</p>
+
+                    <a asp-page="/Owners/Create" class="new-button">
+                        + Nieuwe eigenaar
+                    </a>
+                </div>
+
+                <!-- Paginering en aantal rijen per pagina -->
+                <div class="owners-pagination-wrapper">
+                    <span id="paginationInfo">Showing 0-0 of 0 owners</span>
+
+                    <div class="owners-pagination" id="ownersPagination"></div>
+
+                    <select id="rowsPerPageSelect" class="rows-select">
+                        <option value="10">10 per pagina</option>
+                        <option value="12" selected>12 per pagina</option>
+                        <option value="25">25 per pagina</option>
+                        <option value="50">50 per pagina</option>
+                    </select>
+                </div>
+            </section>
+        </main>
+
+        <!-- Footer van de Owners pagina -->
+        <footer class="owners-footer">
+            <small>CollectorHub © @DateTime.Now.Year</small>
+        </footer>
+
+    </div>
+
+    <!-- Modal voor het bekijken van gekoppelde items van een eigenaar -->
+    <div class="items-preview-modal" id="itemsPreviewModal">
+        <div class="items-preview-backdrop" id="itemsPreviewBackdrop"></div>
+
+        <div class="items-preview-content">
+            <button type="button" class="items-preview-close" id="itemsPreviewClose">
+                <i class="bi bi-x-lg"></i>
+            </button>
+
+            <div class="items-preview-header">
+                <h3 id="previewOwnerName">Items preview</h3>
+                <span class="preview-count-badge" id="previewItemsCount">0 items</span>
+            </div>
+
+            <div class="items-preview-body" id="previewItemsBody"></div>
+        </div>
+    </div>
+
+    <!-- Toastmelding na toevoegen, wijzigen of verwijderen -->
+    @if (TempData["ToastMessage"] != null)
+    {
+        <div id="ownersToast" class="owners-toast @TempData["ToastType"]">
+            <div class="owners-toast-icon">
+                @if (TempData["ToastType"]?.ToString() == "danger")
+                {
+                    <i class="bi bi-x-circle"></i>
+                }
+                else
+                {
+                    <i class="bi bi-check-circle"></i>
+                }
+            </div>
+
+            <div class="owners-toast-content">
+                <strong>Melding</strong>
+                <span>@TempData["ToastMessage"]</span>
+            </div>
+        </div>
+    }
+
+    <!-- JavaScript voor zoeken, sorteren, paginering, modal en toastmelding -->
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            // Elementen die gebruikt worden voor zoeken, sorteren en paginering
+            const searchInput = document.getElementById("ownerSearchInput");
+            const ownersCard = document.querySelector(".owners-card");
+            const rows = Array.from(document.querySelectorAll(".owner-row"));
+            const noResults = document.getElementById("ownersNoResults");
+            const pagination = document.getElementById("ownersPagination");
+            const paginationInfo = document.getElementById("paginationInfo");
+            const rowsPerPageSelect = document.getElementById("rowsPerPageSelect");
+            const toast = document.getElementById("ownersToast");
+
+            // Standaardwaarden voor paginering en sortering
+            let currentPage = 1;
+            let rowsPerPage = 12;
+            let currentSort = {
+                key: "name",
+                direction: "asc"
+            };
+
+            // Elementen van de item-preview modal
+            const modal = document.getElementById("itemsPreviewModal");
+            const backdrop = document.getElementById("itemsPreviewBackdrop");
+            const closeBtn = document.getElementById("itemsPreviewClose");
+            const previewOwnerName = document.getElementById("previewOwnerName");
+            const previewItemsCount = document.getElementById("previewItemsCount");
+            const previewItemsBody = document.getElementById("previewItemsBody");
+
+            // Filtert de rijen op basis van de zoekterm
+            function getFilteredRows() {
+                const searchValue = searchInput ? searchInput.value.toLowerCase().trim() : "";
+
+                return rows.filter(function (row) {
+                    const ownerName = row.querySelector(".owner-name strong")?.textContent.toLowerCase() || "";
+                    const ownerEmail = row.querySelector(".owner-name small")?.textContent.toLowerCase() || "";
+                    const contactText = row.querySelector(".contact-pill")?.textContent.toLowerCase() || "";
+                    const statusText = row.querySelector(".status-badge")?.textContent.toLowerCase() || "";
+
+                    return (
+                        ownerName.includes(searchValue) ||
+                        ownerEmail.includes(searchValue) ||
+                        contactText.includes(searchValue) ||
+                        statusText.includes(searchValue)
+                    );
+                });
+            }
+
+            // Sorteert de gefilterde rijen op naam, items of status
+            function sortRows(filteredRows) {
+                filteredRows.sort(function (a, b) {
+                    let valueA;
+                    let valueB;
+
+                    if (currentSort.key === "items") {
+                        valueA = Number(a.dataset.items || 0);
+                        valueB = Number(b.dataset.items || 0);
+                    } else if (currentSort.key === "status") {
+                        valueA = a.dataset.status || "";
+                        valueB = b.dataset.status || "";
+                    } else {
+                        valueA = a.dataset.name || "";
+                        valueB = b.dataset.name || "";
+                    }
+
+                    if (valueA < valueB) {
+                        return currentSort.direction === "asc" ? -1 : 1;
+                    }
+
+                    if (valueA > valueB) {
+                        return currentSort.direction === "asc" ? 1 : -1;
+                    }
+
+                    return 0;
+                });
+
+                return filteredRows;
+            }
+
+            // Tekent de tabel opnieuw op basis van zoeken, sorteren en paginering
+            function renderTable() {
+                let filteredRows = getFilteredRows();
+                filteredRows = sortRows(filteredRows);
+
+                const totalRows = filteredRows.length;
+                const totalPages = Math.ceil(totalRows / rowsPerPage);
+
+                if (currentPage > totalPages) {
+                    currentPage = totalPages || 1;
+                }
+
+                const startIndex = (currentPage - 1) * rowsPerPage;
+                const endIndex = startIndex + rowsPerPage;
+
+                rows.forEach(function (row) {
+                    row.style.display = "none";
+                });
+
+                filteredRows.slice(startIndex, endIndex).forEach(function (row) {
+                    row.style.display = "grid";
+                    ownersCard.appendChild(row);
+                });
+
+                renderPagination(totalPages, totalRows, startIndex, endIndex);
+
+                if (totalRows === 0) {
+                    noResults.classList.remove("d-none");
+                    paginationInfo.textContent = "Showing 0-0 of 0 owners";
+                } else {
+                    noResults.classList.add("d-none");
+                }
+            }
+
+            // Maakt de pagineringknoppen aan
+            function renderPagination(totalPages, totalRows, startIndex, endIndex) {
+                pagination.innerHTML = "";
+
+                const visibleEnd = Math.min(endIndex, totalRows);
+
+                if (totalRows > 0) {
+                    paginationInfo.textContent = `Showing ${startIndex + 1}-${visibleEnd} of ${totalRows} owners`;
+                }
+
+                const prevBtn = document.createElement("button");
+                prevBtn.className = "pagination-btn";
+                prevBtn.innerHTML = "<i class='bi bi-chevron-left'></i>";
+                prevBtn.disabled = currentPage === 1;
+
+                prevBtn.addEventListener("click", function () {
+                    currentPage--;
+                    renderTable();
+                });
+
+                pagination.appendChild(prevBtn);
+
+                for (let i = 1; i <= totalPages; i++) {
+                    const pageBtn = document.createElement("button");
+                    pageBtn.className = "pagination-btn" + (i === currentPage ? " active" : "");
+                    pageBtn.textContent = i;
+
+                    pageBtn.addEventListener("click", function () {
+                        currentPage = i;
+                        renderTable();
+                    });
+
+                    pagination.appendChild(pageBtn);
+                }
+
+                const nextBtn = document.createElement("button");
+                nextBtn.className = "pagination-btn";
+                nextBtn.innerHTML = "<i class='bi bi-chevron-right'></i>";
+                nextBtn.disabled = currentPage === totalPages || totalPages === 0;
+
+                nextBtn.addEventListener("click", function () {
+                    currentPage++;
+                    renderTable();
+                });
+
+                pagination.appendChild(nextBtn);
+            }
+
+            // Opent de modal met gekoppelde items van de geselecteerde eigenaar
+            function openPreview(button) {
+                const ownerName = button.getAttribute("data-owner") || "Eigenaar";
+                const itemCount = button.getAttribute("data-count") || "0";
+                const sourceId = button.getAttribute("data-source");
+                const source = document.getElementById(sourceId);
+
+                previewOwnerName.textContent = ownerName + " - gekoppelde items";
+                previewItemsCount.textContent = itemCount + " items";
+                previewItemsBody.innerHTML = source ? source.innerHTML : "<div class='preview-empty'>Geen gekoppelde items gevonden.</div>";
+
+                modal.classList.remove("closing");
+                modal.classList.add("show");
+            }
+
+            // Koppelt de previewknop aan de modal
+            document.querySelectorAll(".preview-items-btn").forEach(function (button) {
+                button.addEventListener("click", function (event) {
+                    event.stopPropagation();
+                    openPreview(button);
+                });
+            });
+
+            // Maakt elke rij klikbaar, behalve wanneer op een knop of link wordt geklikt
+            document.querySelectorAll(".owner-row").forEach(function (row) {
+                row.addEventListener("click", function (event) {
+                    if (
+                        event.target.closest("a") ||
+                        event.target.closest("button") ||
+                        event.target.closest("form")
+                    ) {
+                        return;
+                    }
+
+                    const editUrl = row.getAttribute("data-edit-url");
+
+                    if (editUrl) {
+                        window.location.href = editUrl;
+                    }
+                });
+            });
+
+            // Sorteerknoppen voor naam, items en status
+            document.querySelectorAll(".sort-btn").forEach(function (button) {
+                button.addEventListener("click", function () {
+                    const sortKey = button.getAttribute("data-sort");
+
+                    if (currentSort.key === sortKey) {
+                        currentSort.direction = currentSort.direction === "asc" ? "desc" : "asc";
+                    } else {
+                        currentSort.key = sortKey;
+                        currentSort.direction = "asc";
+                    }
+
+                    document.querySelectorAll(".sort-btn").forEach(function (btn) {
+                        btn.classList.remove("active");
+                    });
+
+                    button.classList.add("active");
+
+                    currentPage = 1;
+                    renderTable();
+                });
+            });
+
+            // Zoeken in de tabel
+            if (searchInput) {
+                searchInput.addEventListener("input", function () {
+                    currentPage = 1;
+                    renderTable();
+                });
+            }
+
+            // Wijzigt het aantal rijen per pagina
+            if (rowsPerPageSelect) {
+                rowsPerPageSelect.addEventListener("change", function () {
+                    rowsPerPage = Number(rowsPerPageSelect.value);
+                    currentPage = 1;
+                    renderTable();
+                });
+            }
+
+            // Sluit de preview modal met animatie
+            function closePreviewModal() {
+                modal.classList.add("closing");
+
+                setTimeout(function () {
+                    modal.classList.remove("show");
+                    modal.classList.remove("closing");
+                }, 220);
+            }
+
+            if (closeBtn) {
+                closeBtn.addEventListener("click", closePreviewModal);
+            }
+
+            if (backdrop) {
+                backdrop.addEventListener("click", closePreviewModal);
+            }
+
+            // Verbergt de toastmelding automatisch
+            if (toast) {
+                setTimeout(function () {
+                    toast.classList.add("hide");
+                }, 3000);
+
+                setTimeout(function () {
+                    toast.remove();
+                }, 3400);
+            }
+
+            // Eerste render van de tabel
+            renderTable();
+        });
+    </script>
+    <script src="/js/page-transition.js"></script>
+</body>
+</html>

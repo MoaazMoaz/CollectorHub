@@ -1,0 +1,48 @@
+﻿@page "{id:int}"
+@model CollectorHub.Pages.Conditions.DeleteModel
+@{
+    ViewData["Title"] = "Conditie verwijderen";
+}
+
+<div class="container mt-4" style="max-width:600px;">
+
+    <div class="d-flex align-items-center gap-3 mb-4">
+        <a asp-page="Index" class="btn-icon"><i class="bi bi-arrow-left"></i></a>
+        <h1 style="font-size:1.2rem;font-weight:500;color:#fff;margin:0;">
+            <i class="bi bi-trash" style="color:#e07070;margin-right:6px;"></i>Conditie verwijderen
+        </h1>
+    </div>
+
+    <div class="ch-dark-card">
+        <div class="ch-alert-error mb-4">
+            <i class="bi bi-exclamation-triangle me-2"></i>
+            Weet je zeker dat je <strong>@Model.Condition.Name</strong> wilt verwijderen?
+        </div>
+
+        @if (!string.IsNullOrEmpty(Model.Condition.Description))
+        {
+            <p style="color:rgba(255,255,255,.4);font-size:.875rem;" class="mb-4">
+                @Model.Condition.Description
+            </p>
+        }
+
+        <form method="post">
+            <input type="hidden" asp-for="Condition.Id" />
+            <div class="d-flex gap-2">
+                <button type="submit" class="btn-delete-ch">
+                    <i class="bi bi-trash me-1"></i> Ja, verwijderen
+                </button>
+                <a asp-page="Index" class="btn-cancel-ch">Annuleren</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="~/js/page-transition.js"></script>
+}
+
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/conditions.css" asp-append-version="true" />
+}
