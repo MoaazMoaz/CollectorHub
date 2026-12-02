@@ -1,0 +1,179 @@
+﻿body {
+    margin: 0;
+    background: #0c1020;
+    color: white;
+    font-family: Arial, sans-serif;
+}
+
+.items-layout {
+    display: flex;
+    min-height: 100vh;
+}
+
+.sidebar {
+    width: 240px;
+    background: #1b2445;
+    padding: 25px 18px;
+    border-right: 2px solid #29345f;
+}
+
+.logo {
+    font-size: 24px;
+    font-weight: bold;
+    margin-bottom: 35px;
+}
+
+.side-link {
+    display: block;
+    color: #9fb0ff;
+    text-decoration: none;
+    padding: 15px;
+    border-radius: 8px;
+    margin-bottom: 10px;
+}
+
+    .side-link.active,
+    .side-link:hover {
+        background: #2a3470;
+    }
+
+.edit-page {
+    flex: 1;
+    padding: 25px 55px;
+}
+
+.top-title {
+    display: flex;
+    gap: 25px;
+    align-items: center;
+    margin-bottom: 30px;
+}
+
+.hamburger {
+    font-size: 38px;
+    color: #aaa;
+}
+
+.top-title h1 {
+    margin: 0;
+    font-size: 26px;
+}
+
+.top-title p {
+    margin: 5px 0 0;
+    font-size: 13px;
+}
+
+.edit-form {
+    max-width: 1050px;
+}
+
+.grid-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-bottom: 20px;
+}
+
+.card {
+    background: #10162b;
+    border: 1px solid #303b70;
+    border-radius: 14px;
+    padding: 32px;
+}
+
+    .card h3 {
+        color: #9b5cff;
+        margin-top: 0;
+    }
+
+.image-row {
+    display: flex;
+    gap: 35px;
+    align-items: center;
+}
+
+.image-box {
+    width: 180px;
+    height: 170px;
+    border: 1px dashed #7b4cff;
+    border-radius: 10px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    color: #777ee6;
+}
+
+.image-icon {
+    font-size: 45px;
+}
+
+label {
+    display: block;
+    font-weight: bold;
+    margin-bottom: 18px;
+}
+
+.input {
+    width: 100%;
+    height: 55px;
+    background: #1a2040;
+    border: 1px solid #8d3cff;
+    border-radius: 6px;
+    color: white;
+    font-size: 18px;
+    padding: 0 12px;
+    box-sizing: border-box;
+}
+
+.file-input {
+    background: #1a2040;
+    border: 1px solid #8d3cff;
+    color: white;
+    padding: 12px;
+    border-radius: 6px;
+    width: 240px;
+}
+
+small {
+    display: block;
+    margin-top: 12px;
+    font-size: 12px;
+}
+
+.wide {
+    margin-bottom: 20px;
+}
+
+.buttons {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 180px;
+    border: 1px solid #303b70;
+    border-radius: 14px;
+    padding: 14px 120px;
+}
+
+.btn {
+    height: 65px;
+    border-radius: 8px;
+    text-decoration: none;
+    font-weight: bold;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.cancel {
+    border: 1px solid #8d3cff;
+    color: white;
+    background: #1a2040;
+}
+
+.save {
+    border: none;
+    color: white;
+    background: linear-gradient(90deg, #8b35f6, #b334f4);
+    cursor: pointer;
+}
